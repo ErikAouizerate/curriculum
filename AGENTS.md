@@ -37,7 +37,8 @@ These rules are what keep the CV fast and statically deployable.
   Vite client and would never hot-reload); never
   add a `client:*` directive or an interactive Svelte component to the public page. The only
   allowed scripts are `static/cv.js` (share/print delegation, project dialogs; on `/` it also clears the saved assistant answer), the Cloudflare beacon rendered by
-  `src/routes/+layout.svelte` from `PUBLIC_CLOUDFLARE_ANALYTICS_TOKEN`, and the inert
+  `src/routes/+layout.svelte` from `PUBLIC_CLOUDFLARE_ANALYTICS_TOKEN`, the Umami Cloud tracker
+  (same layout, from `PUBLIC_UMAMI_WEBSITE_ID`, limited to the production domains by `data-domains`), and the inert
   `Person` JSON-LD block. Verify that `index.html`
   does not reference `_app/immutable/nodes`; CI enforces it. `/studio` prerenders the CV header
   (`CvDocument showContent={false}`): it does not depend on the fragment, so it paints at once and
@@ -90,7 +91,8 @@ Vercel Git integration.
 - Pushes to `main` run `vercel pull`, `vercel build --prod`, generate the PDF into
   `.vercel/output/static`, compress it with Ghostscript, then `vercel deploy --prebuilt --prod`.
 - Required secrets: `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`. Optional repository variable:
-  `PUBLIC_CLOUDFLARE_ANALYTICS_TOKEN` (injected into the build; omit it to disable analytics). The Vercel project must
+  `PUBLIC_CLOUDFLARE_ANALYTICS_TOKEN` and `PUBLIC_UMAMI_WEBSITE_ID` (injected into the build; omit
+  them to disable analytics). The Vercel project must
   use the SvelteKit framework preset and the `pnpm build` build command.
 - Every route is prerendered; the adapter still emits a catch-all function used only for unknown
   paths and error rendering, never for `/` or `/studio`.
@@ -121,8 +123,9 @@ Recorded as Basic Memory decisions (`guidelines/curriculum/`).
 - **SvelteKit static instead of the Vite/React webapp stack** — the public CV must ship zero
   JavaScript and the site must be deployable as static files. SvelteKit gives a per-page
   `csr = false` MPA plus app-style routing/state for the future interactive modules.
-- **Cloudflare only for third-party scripts** — Umami was removed; the third-party scripts are the
-  Cloudflare beacon configured in `src/app.html` and, on `/assistant` only, Cloudflare Turnstile.
+- **Third-party scripts: Cloudflare and Umami Cloud** — Umami was reinstated (2026-12) next to the
+  Cloudflare beacon, both in `src/routes/+layout.svelte`; on `/assistant` only, Cloudflare
+  Turnstile. Umami loads from `cloud.umami.is` and posts to `gateway.umami.is` (CSP).
 - **Vercel via GitHub Actions** — the Dokploy/Traefik infrastructure and Docker-Compose/Dokploy
   deployment policies do not apply; Docker is for local development only. The Vercel Git
   integration is disabled in favour of `vercel --prebuilt` from CI, so the build-time PDF is part

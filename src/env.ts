@@ -7,6 +7,12 @@ export const variables = defineEnvVars({
     // Optional: undefined keeps the Cloudflare beacon out of the build.
     schema: (value) => value,
   },
+  PUBLIC_UMAMI_WEBSITE_ID: {
+    public: true,
+    static: true,
+    schema: (value) => value,
+    description: "Umami Cloud website ID; undefined keeps the tracker out of the build.",
+  },
 
   // AI assistant (/api/ask). All optional: without them the endpoint answers 503.
   PUBLIC_TURNSTILE_SITE_KEY: {

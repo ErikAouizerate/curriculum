@@ -7,7 +7,7 @@ Personal CV/résumé site — SvelteKit 3 + Svelte 5 + TypeScript + Tailwind CSS
 
 - `/` — the public CV. Prerendered at build with `csr = false`: **no framework JavaScript is
   served**. Content is complete in `index.html`; only `static/cv.js` (share/print delegation, project dialogs, assistant reset) and
-  the Cloudflare beacon run on the page. The only other script tag is the inert `Person` JSON-LD.
+  the Cloudflare beacon and the Umami Cloud tracker run on the page. The only other script tag is the inert `Person` JSON-LD.
   A card in the right margin (wide screens) or a pill in the bottom bar (narrow screens) links to
   `/assistant` (it nudges right every few seconds, `cta-nudge` in `src/app.css`), whose header
   holds a back arrow to `/`; the assistant focuses its prompt on arrival (not on touch screens). The share/print/PDF buttons show CSS hover
@@ -115,7 +115,8 @@ The site exposes machine-readable entry points for search engines and AI agents:
 - The Content Security Policy is declared in `vite.config.ts` (`sveltekit({ csp })`, hash mode) and
   only for `vite build`: Vite's dev pipeline injects inline scripts a static policy would block.
   Prerendered pages carry it as a `<meta>` tag, the runtime error pages as an HTTP header. The only
-  third parties allowed are the Cloudflare beacon and the Turnstile widget; `style-src` keeps
+  third parties allowed are the Cloudflare beacon, the Umami Cloud tracker (`cloud.umami.is`,
+  events to `gateway.umami.is`) and the Turnstile widget; `style-src` keeps
   `'unsafe-inline'` because CSP hashes do not cover `style` attributes. A new third-party script,
   font, image host or inline `fetch` needs a matching directive; verify with a browser (no
   `securitypolicyviolation`) before shipping.
@@ -131,7 +132,8 @@ Production is deployed by GitHub Actions (`.github/workflows/build-and-deploy.ym
 Git-triggered Vercel builds are skipped by `ignoreCommand: "exit 0"` in `vercel.json` (Vercel's
 convention is inverted: `0` skips, `1` builds), so only the GitHub Action deploys. The Git
 integration can stay connected. Required repository secrets: `VERCEL_TOKEN`, `VERCEL_ORG_ID`,
-`VERCEL_PROJECT_ID`. Optional repository variable: `PUBLIC_CLOUDFLARE_ANALYTICS_TOKEN` for the analytics beacon. In the Vercel project
+`VERCEL_PROJECT_ID`. Optional repository variables: `PUBLIC_CLOUDFLARE_ANALYTICS_TOKEN` for the analytics beacon and
+`PUBLIC_UMAMI_WEBSITE_ID` for the Umami tracker. In the Vercel project
 settings, use the **SvelteKit** framework preset and the `pnpm build` build command; `vercel build`
 runs it again before the PDF is added to `.vercel/output/static`.
 
@@ -159,6 +161,8 @@ deployment.
 Cloudflare Web Analytics is injected at build time by `src/routes/+layout.svelte` from
 `PUBLIC_CLOUDFLARE_ANALYTICS_TOKEN`. Locally, put it in `.env` (gitignored, see `.env.example`); in
 CI, it comes from the GitHub Actions secret of the same name. Without it, the beacon is omitted.
+The Umami Cloud tracker works the same way from `PUBLIC_UMAMI_WEBSITE_ID` (repository variable in
+CI); without it, the tracker is omitted.
 
 Docker is for optional local development only (`docker compose up`, served at
 [http://curriculum.localhost](http://curriculum.localhost)).
