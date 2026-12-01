@@ -25,7 +25,7 @@
 
 <div
   id="cv-page"
-  class="cv-document relative md:w-[21cm] md:max-w-full bg-stone-200 print:bg-white min-h-[29.7cm] print:min-h-[29.7cm]"
+  class="cv-document relative md:w-[21cm] md:max-w-full print:w-[21cm] print:max-w-full bg-stone-200 print:bg-white min-h-[29.7cm] print:min-h-[29.7cm]"
 >
   <CvHeader />
 
@@ -39,7 +39,7 @@
         onReset={actions?.resetSkills}
         onRemoveAll={actions?.removeAllSkills}
       >
-        <div class="grid grid-cols-2 md:grid-cols-4 print:grid-cols-4 gap-4 md:gap-px pt-6">
+        <div class="grid grid-cols-2 md:grid-cols-4 print:grid-cols-4 gap-4 md:gap-px print:gap-px pt-6">
           {#each view.categories as category (category.key)}
             <CvSkill
               title={category.title}

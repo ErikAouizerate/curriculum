@@ -72,9 +72,11 @@
   </a>
 {/snippet}
 
-<!-- A narrow print layout (Chrome Android scales the page with its zoom) loses several cm of page
-     height: the job may then split across pages instead of leaving page 1 without experience. -->
-<div class="group/job pt-5 last-of-type:mb-0 break-inside-avoid-page max-md:print:break-inside-auto">
+<!-- Never split a job across pages, so the printed page and the generated PDF break alike. A
+     `max-md:print:break-inside-auto` escape hatch for narrow print layouts (Chrome Android scales
+     the page with its zoom) cannot be kept: printing lays the page out narrower than the paper on
+     desktop too, so `max-md` always matched and the deployed PDF paginated differently. -->
+<div class="group/job pt-5 last-of-type:mb-0 break-inside-avoid-page">
   {#if projects.length}
     <!-- No positioned ancestor up to #cv-page: `right` places it outside the sheet while the
          static position keeps it level with this job. -->

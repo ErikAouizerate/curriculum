@@ -10,7 +10,9 @@
 }
 
 @page {
-  size: auto; /* auto is the initial value */
+  /* A4, not `auto`: `auto` lets the browser pick its own default (Letter on an en-US browser or
+     printer), and a shorter sheet moves the page breaks away from the generated PDF. */
+  size: A4 portrait;
   margin: 0; /* this affects the margin in the printer settings */
 }
 

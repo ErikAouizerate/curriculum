@@ -39,7 +39,9 @@ Personal CV/résumé site — SvelteKit 3 + Svelte 5 + TypeScript + Tailwind CSS
 - `src/lib/components/` — presentational Svelte components, no browser API, no state.
 - `src/lib/cv.ts` — default state, view model, pure state transitions.
 - `src/lib/cv-codec.ts` — versioned bit-field codec for the URL state.
-- `scripts/pdf.mjs` — serves the static build and prints `/` to A4 with Playwright.
+- `scripts/pdf.mjs` — serves the static build and prints `/` to A4 with Playwright. The print CSS
+  (`@page`, `print:` twins) is meant to produce the same page breaks in the browser's own print
+  dialog as in this PDF.
 
 See [docs/superpowers/specs/2026-11-20-sveltekit-static-cv.md](docs/superpowers/specs/2026-11-20-sveltekit-static-cv.md)
 for the design decisions and verification criteria.

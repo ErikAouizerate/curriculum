@@ -51,6 +51,15 @@ These rules are what keep the CV fast and statically deployable.
   an HTTP header. Any new third-party script, font, image host or `fetch` destination needs a
   matching directive, and `style-src` keeps `'unsafe-inline'` because CSP hashes do not cover
   `style` attributes. Verify with a browser (no `securitypolicyviolation`) before shipping.
+- **The printed page must match the downloaded PDF.** `@page` pins the sheet to
+  `size: A4 portrait; margin: 0`; `size: auto` lets the browser pick its own paper (Letter on an
+  en-US browser or printer) and the shorter sheet moves every page break. Chrome also lays the
+  printed page out in a viewport *narrower than the paper* (about 745 px for A4), so `md:` never
+  matches while printing: every `md:` utility that shapes the printed sheet needs a `print:` twin,
+  or the printed page drifts from `scripts/pdf.mjs` output. Same reason for
+  `break-inside-avoid-page` with no `max-md:print:` variant on the jobs. Verify a CSS change with
+  `google-chrome --headless --print-to-pdf=/tmp/print.pdf http://127.0.0.1:<port>/` against
+  `pnpm pdf`: same page count, and `pdftotext -bbox` gives the same word positions.
 - **Cross-page motion is CSS only.** `/` ↔ `/assistant` ↔ `/studio` (full page loads) animate with
   cross-document view transitions (`@view-transition` in `src/app.css`). The names `cv-banner`,
   `cv-avatar`, `cv-title`, `cv-name` and `nav-arrow` (the back arrow of `/assistant` and `/studio`; `/` has none) must

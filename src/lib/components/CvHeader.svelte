@@ -31,8 +31,15 @@
     </h2>
   </div>
 
-  <div class="relative md:flex md:flex-row py-4 md:py-0 md:relative print:relative print:py-0">
-    <div class="absolute right-4 md:left-0 md:block print:block print:left-2 mt-4 md:mt-0 ml-4">
+  <!-- Browser printing lays the page out in a viewport narrower than the paper (~745px for A4),
+       so `md:` never matches while printing: every `md:` rule that shapes the printed sheet needs
+       its `print:` twin, or the printed page drifts away from the generated PDF. -->
+  <div
+    class="relative md:flex md:flex-row py-4 md:py-0 md:relative print:relative print:flex print:flex-row print:py-0"
+  >
+    <div
+      class="absolute right-4 md:left-0 md:block print:block print:left-2 mt-4 md:mt-0 print:mt-0 ml-4"
+    >
       <img
         alt=""
         src="/avatar.webp"
@@ -42,7 +49,7 @@
       />
     </div>
     <div
-      class="pl-4 md:pl-40 print:pl-40 py-6 px-4 print:pb-0 flex flex-col md:flex-row print:flex-row justify-between w-full md:gap-0 gap-4"
+      class="pl-4 md:pl-40 print:pl-40 py-6 px-4 print:pb-0 flex flex-col md:flex-row print:flex-row justify-between w-full md:gap-0 print:gap-0 gap-4"
     >
       <div class="flex flex-col justify-start mt-6 md:mt-0 md:ml-4 print:mt-0 print:ml-6">
         <div class="font-bold text-2xl mb-4 w-fit [view-transition-name:cv-name]">{profile.name}</div>
@@ -72,7 +79,7 @@
   </div>
 
   <div
-    class="relative block mx-6 md:ml-16 md:mr-10 pb-8 text-white/70 md:block print:flex print:mt-4 print:pb-4"
+    class="relative block mx-6 md:ml-16 md:mr-10 pb-8 text-white/70 md:block print:flex print:mt-4 print:ml-16 print:mr-10 print:pb-4"
   >
     <IconQuote
       size={80}
