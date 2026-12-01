@@ -110,7 +110,9 @@
   <meta name="robots" content="noindex" />
 </svelte:head>
 
-<div class="relative mb-6 pb-24 sheet:pb-0">
+<!-- `print:mb-0 print:pb-0`: the screen spacing under the sheet (`sheet:` does not match while
+     printing) is enough to spill onto a blank extra page when the composed CV is shorter. -->
+<div class="relative mb-6 pb-24 sheet:pb-0 print:mb-0 print:pb-0">
   <!-- How the editor works: a card in the left margin from xl, above the sheet before that (it
        clears the toolbar fixed at the top on phones). -->
   <section

@@ -57,7 +57,10 @@ These rules are what keep the CV fast and statically deployable.
   printed page out in a viewport *narrower than the paper* (about 745 px for A4), so `md:` never
   matches while printing: every `md:` utility that shapes the printed sheet needs a `print:` twin,
   or the printed page drifts from `scripts/pdf.mjs` output. Same reason for
-  `break-inside-avoid-page` with no `max-md:print:` variant on the jobs. Verify a CSS change with
+  `break-inside-avoid-page` with no `max-md:print:` variant on the jobs. The page wrappers of `/`
+  and `/studio` carry `print:mb-0 print:pb-0`: `sheet:` stops matching (745 < 960 px) while printing,
+  and the leftover screen spacing below the sheet is what turns a short composed CV into an extra
+  blank page. Verify a CSS change with
   `google-chrome --headless --print-to-pdf=/tmp/print.pdf http://127.0.0.1:<port>/` against
   `pnpm pdf`: same page count, and `pdftotext -bbox` gives the same word positions.
 - **Cross-page motion is CSS only.** `/` ↔ `/assistant` ↔ `/studio` (full page loads) animate with

@@ -92,7 +92,7 @@
   {@html jsonLdScript}
 </svelte:head>
 
-<div class="relative mb-6 pb-20 sheet:pb-0">
+<div class="relative mb-6 pb-20 sheet:pb-0 print:mb-0 print:pb-0">
   <CvDocument {view} fullPage />
 
   <!-- Editorial card in the right margin (collapses to its badge below xl). data-sveltekit-reload
