@@ -1,6 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "ignoreCommand": "exit 0",
+  "redirects": [{ "source": "/portfolio", "destination": "/assistant", "permanent": true }],
   "headers": [
     {
       "source": "/(.*)",

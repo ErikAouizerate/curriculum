@@ -36,7 +36,7 @@ These rules are what keep the CV fast and statically deployable.
   (`false` in every build; `true` under `pnpm dev` only, because a `csr = false` page receives no
   Vite client and would never hot-reload); never
   add a `client:*` directive or an interactive Svelte component to the public page. The only
-  allowed scripts are `static/cv.js` (share/print delegation, project dialogs; on `/` it also clears the saved portfolio answer), the Cloudflare beacon rendered by
+  allowed scripts are `static/cv.js` (share/print delegation, project dialogs; on `/` it also clears the saved assistant answer), the Cloudflare beacon rendered by
   `src/routes/+layout.svelte` from `PUBLIC_CLOUDFLARE_ANALYTICS_TOKEN`, and the inert
   `Person` JSON-LD block. Verify that `index.html`
   does not reference `_app/immutable/nodes`; CI enforces it. `/studio` prerenders the CV header
@@ -50,10 +50,9 @@ These rules are what keep the CV fast and statically deployable.
   an HTTP header. Any new third-party script, font, image host or `fetch` destination needs a
   matching directive, and `style-src` keeps `'unsafe-inline'` because CSP hashes do not cover
   `style` attributes. Verify with a browser (no `securitypolicyviolation`) before shipping.
-- **Cross-page motion is CSS only.** `/` ↔ `/portfolio` ↔ `/studio` (full page loads) animate with
+- **Cross-page motion is CSS only.** `/` ↔ `/assistant` ↔ `/studio` (full page loads) animate with
   cross-document view transitions (`@view-transition` in `src/app.css`). The names `cv-banner`,
-  `cv-avatar`, `cv-title`, `cv-name` and `nav-arrow` (one left-arrow icon everywhere; the one on `/` is rotated
-  180deg on the element, so the morph interpolates the half-turn) must
+  `cv-avatar`, `cv-title`, `cv-name` and `nav-arrow` (the back arrow of `/assistant` and `/studio`; `/` has none) must
   stay unique per page; never add JS to drive this animation. Links between these pages carry
   `data-sveltekit-reload` so dev (hydrated) also does full page loads and plays the transition.
 - **`src/lib/components/` stays presentational.** No browser API, no `$app/*` import, no editor
@@ -123,21 +122,21 @@ Recorded as Basic Memory decisions (`guidelines/curriculum/`).
   JavaScript and the site must be deployable as static files. SvelteKit gives a per-page
   `csr = false` MPA plus app-style routing/state for the future interactive modules.
 - **Cloudflare only for third-party scripts** — Umami was removed; the third-party scripts are the
-  Cloudflare beacon configured in `src/app.html` and, on `/portfolio` only, Cloudflare Turnstile.
+  Cloudflare beacon configured in `src/app.html` and, on `/assistant` only, Cloudflare Turnstile.
 - **Vercel via GitHub Actions** — the Dokploy/Traefik infrastructure and Docker-Compose/Dokploy
   deployment policies do not apply; Docker is for local development only. The Vercel Git
   integration is disabled in favour of `vercel --prebuilt` from CI, so the build-time PDF is part
   of the deployment.
 - **State in the URL, one stateless endpoint** — there is no database; the CV selection is encoded
-  in the fragment and never sent to a server. The only backend is `POST /api/ask` (portfolio
+  in the fragment and never sent to a server. The only backend is `POST /api/ask` (AI
   assistant): Upstash Redis holds rate-limit counters only, and visitor prompts are never stored.
-- **Portfolio assistant on OpenCode Go** — accepted risk: OpenCode's terms describe Go as for
+- **AI assistant on OpenCode Go** — accepted risk: OpenCode's terms describe Go as for
   internal coding-agent use. The base URL/key are env vars so switching to OpenCode Zen
   (pay-as-you-go, same models) needs no code change. Its global cap shares the Go allowance.
 
 ## Project structure
 
-- `src/routes/` — `/` (static CV), `/portfolio` (assistant), `/studio` (editor), `api/ask` (assistant endpoint)
+- `src/routes/` — `/` (static CV), `/assistant` (AI assistant), `/studio` (editor), `api/ask` (assistant endpoint)
 - `src/lib/ask/` — assistant system prompt, event validation, tailored-CV state, client-identity and Turnstile checks (pure, tested)
 - `src/lib/content/` — editorial data (jobs, skills, schools, labels, profile)
 - `src/lib/components/` — presentational CV components

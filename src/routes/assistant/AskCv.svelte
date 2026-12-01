@@ -22,8 +22,6 @@
   import { projects, type Project } from "#lib/content/projects.js";
   import { skillCatalog, toView, type CvState } from "#lib/cv.js";
 
-  import Scramble from "./Scramble.svelte";
-
   interface Turnstile {
     render: (
       container: HTMLElement,
@@ -258,8 +256,13 @@
     return order.indexOf(phase) >= order.indexOf(step);
   }
 
+  let prompt: HTMLTextAreaElement | undefined = $state();
+
   onMount(() => {
     restore();
+    // Ready to paste an offer on arrival; skipped on touch screens, where it would pop the keyboard
+    // over the page.
+    if (matchMedia("(hover: hover)").matches) prompt?.focus({ preventScroll: true });
     loadRecent();
     if (!PUBLIC_TURNSTILE_SITE_KEY || !turnstileBox) return;
     const box = turnstileBox;
@@ -438,6 +441,7 @@
       class="{recent.length ? 'mt-3' : 'mt-6'} rounded-2xl bg-white p-4 shadow-sm"
     >
       <textarea
+        bind:this={prompt}
         bind:value={input}
         maxlength={MAX_INPUT_LENGTH}
         rows="5"
@@ -634,72 +638,39 @@
         </div>
       </div>
     {:else}
-      <!-- Hero from the previous portfolio, kept until the tailored CV exists. -->
+      <!-- Desktop only: a blank sheet hints where the tailored CV will appear. -->
       <div
-        class="relative flex min-h-128 flex-col items-center justify-center overflow-hidden rounded-2xl bg-primary px-6 py-16 text-white shadow-lg"
+        class="hidden flex-col items-center gap-8 rounded-2xl border border-stone-200 bg-white/60 px-8 py-12 lg:flex"
       >
         <div
-          class="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_45%,rgb(252_163_17/0.18),transparent_60%)] {busy
+          aria-hidden="true"
+          class="flex aspect-[21/29.7] w-48 flex-col gap-2 rounded-md bg-white p-4 shadow-md ring-1 ring-stone-200 {busy
             ? 'animate-pulse'
             : ''}"
-        ></div>
-        <p class="sr-only">
-          Ingénieur senior fullstack, IA et DevOps, engagé et pédagogue.
-        </p>
-        <div
-          class="relative flex flex-col gap-5 text-4xl font-semibold capitalize md:text-5xl"
         >
-          <div in:fly={{ y: 20, duration: 500, delay: 400 }}>
-            <Scramble values={["ingénieur", "développeur", "freelance"]} />
+          <div class="-mx-4 -mt-4 mb-2 h-10 rounded-t-md bg-primary/90"></div>
+          <div class="h-2 w-2/3 rounded-sm bg-stone-200"></div>
+          <div class="h-2 w-1/2 rounded-sm bg-stone-200"></div>
+          <div class="mt-3 grid grid-cols-4 gap-1.5">
+            {#each { length: 8 }, i (i)}
+              <div class="h-2 rounded-sm bg-secondary/40"></div>
+            {/each}
           </div>
-          <div
-            in:fly={{ y: 20, duration: 500, delay: 500 }}
-            class="text-cyan-400"
-          >
-            <Scramble
-              values={["senior", "tech lead", "architecte", "agentique"]}
-            />
-          </div>
-          <div
-            in:fly={{ y: 20, duration: 400, delay: 600 }}
-            class="text-secondary"
-          >
-            <Scramble
-              values={[
-                "fullstack",
-                "IA",
-                "devops",
-                "backend",
-                "frontend",
-                "typescript",
-                "react",
-                "node",
-                "python",
-                "cloud",
-                "kubernetes",
-              ]}
-            />
-          </div>
-          <div
-            in:fly={{ y: 20, duration: 300, delay: 800 }}
-            class="text-emerald-400"
-          >
-            <Scramble
-              values={[
-                "engagé",
-                "pédagogue",
-                "efficace",
-                "curieux",
-                "passionné",
-                "créatif",
-                "autonome",
-              ]}
-            />
-          </div>
+          <div class="mt-3 h-2 w-3/4 rounded-sm bg-stone-200"></div>
+          <div class="h-2 w-full rounded-sm bg-stone-100"></div>
+          <div class="h-2 w-5/6 rounded-sm bg-stone-100"></div>
+          <div class="mt-2 h-2 w-2/3 rounded-sm bg-stone-200"></div>
+          <div class="h-2 w-full rounded-sm bg-stone-100"></div>
         </div>
-        <p class="relative mt-12 h-5 text-sm text-white/60" aria-live="polite">
-          {busy ? "Construction du CV adapté…" : ""}
-        </p>
+        <div class="max-w-xs text-center" aria-live="polite">
+          <p class="font-semibold text-primary">
+            {busy ? "Construction du CV adapté…" : "Votre CV sur mesure"}
+          </p>
+          <p class="mt-1 text-sm text-stone-500">
+            Il s'affichera ici, avec les compétences et missions qui
+            correspondent à votre besoin.
+          </p>
+        </div>
       </div>
     {/if}
   </aside>

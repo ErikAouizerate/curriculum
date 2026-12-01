@@ -6,16 +6,20 @@ Personal CV/résumé site — SvelteKit 3 + Svelte 5 + TypeScript + Tailwind CSS
 ## Architecture
 
 - `/` — the public CV. Prerendered at build with `csr = false`: **no framework JavaScript is
-  served**. Content is complete in `index.html`; only `static/cv.js` (share/print delegation, project dialogs, portfolio reset) and
+  served**. Content is complete in `index.html`; only `static/cv.js` (share/print delegation, project dialogs, assistant reset) and
   the Cloudflare beacon run on the page. The only other script tag is the inert `Person` JSON-LD.
-  A top-right arrow links to `/portfolio`, whose header holds a back arrow to `/`.
-- `/portfolio` — hydrated page (`noindex`) hosting the **portfolio assistant**: a visitor pastes a
+  A card in the right margin (wide screens) or a pill in the bottom bar (narrow screens) links to
+  `/assistant` (it nudges right every few seconds, `cta-nudge` in `src/app.css`), whose header
+  holds a back arrow to `/`; the assistant focuses its prompt on arrival (not on touch screens). The share/print/PDF buttons show CSS hover
+  tooltips (`tip` utility in `src/app.css`).
+- `/assistant` — hydrated page (`noindex`) hosting the **AI assistant** (`/portfolio` redirects
+  to it in `vercel.json`): a visitor pastes a
   job description, asks a question or lists keywords; `POST /api/ask` streams NDJSON events
   (sentences, matched skills, relevant jobs, projects from `src/lib/content/projects.ts`: public GitHub repositories plus the client
   projects imported from the previous portfolio, with thumbnails in `static/projects/`; client projects open their full
   presentation, `*-full.webp`, in a native `<dialog>`)
   and ends with a tailored-CV link `/studio#cv=…` built with the existing codec. The prompt is
-  always on the left 3/5 (from `lg`); the CV in the right 2/5 is scaled with CSS `zoom` to fit; the right column shows the animated hero of the previous portfolio (`Scramble.svelte`), then the tailored CV
+  always on the left 3/5 (from `lg`); the CV in the right 2/5 is scaled with CSS `zoom` to fit; the right column shows a placeholder sheet (desktop only), then the tailored CV
   (`CvDocument`), which grows live as skills and
   jobs stream in (its `view-transition-name`s are neutralised so the page transitions keep working). Every model line
   is validated against the catalog (`src/lib/ask/events.ts`), so unknown skills or projects
@@ -27,8 +31,10 @@ Personal CV/résumé site — SvelteKit 3 + Svelte 5 + TypeScript + Tailwind CSS
   `prefers-reduced-motion: reduce` get a plain navigation.
 - `/studio` — the interactive editor (filters, collapsed jobs, undo). Hydrated on demand; its
   state lives entirely in the URL fragment as `#cv=<24 base64url characters>`. Like `/`, the CV is
-  centred and the toolbars sit just right of it on wide screens; its left arrow returns to `/portfolio`. The CV header is prerendered so it paints at
-  once (and morphs from `/portfolio`); skills and jobs appear once the fragment is decoded.
+  centred and the toolbars sit just right of it on wide screens; its left arrow returns to `/assistant`.
+  The editing tools carry a short caption, a card explains the editor (left margin from `xl`,
+  above the sheet before), and the in-sheet controls show hover tooltips. The CV header is prerendered so it paints at
+  once (and morphs from `/assistant`); skills and jobs appear once the fragment is decoded.
 - `src/lib/content/` — typed editorial content (jobs, skills, schools, labels, profile).
 - `src/lib/components/` — presentational Svelte components, no browser API, no state.
 - `src/lib/cv.ts` — default state, view model, pure state transitions.

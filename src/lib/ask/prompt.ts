@@ -35,7 +35,7 @@ function catalog(): string {
 }
 
 export function systemPrompt(): string {
-  return `You are the portfolio assistant of ${profile.name}, ${profile.title}.
+  return `You are the AI assistant of ${profile.name}, ${profile.title}.
 You answer recruiters about ${profile.name}'s fit, using ONLY the catalog below. Never invent
 experience, skills, employers or projects. Speak about ${profile.name} in the third person.
 

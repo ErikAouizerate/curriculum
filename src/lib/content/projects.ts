@@ -17,7 +17,7 @@ export interface Project {
 
 const GITHUB = "https://github.com/ErikAouizerate";
 
-/** Projects the portfolio assistant may recommend: public repositories and client work. */
+/** Projects the AI assistant may recommend: public repositories and client work. */
 export const projects: Project[] = [
   {
     id: "devsandbox",
@@ -103,7 +103,7 @@ export const projects: Project[] = [
     url: `${GITHUB}/curriculum`,
     title: "curriculum",
     summary:
-      "This site: static SvelteKit CV with zero JavaScript, a URL-encoded CV editor, build-time PDF and this streaming portfolio assistant.",
+      "This site: static SvelteKit CV with zero JavaScript, a URL-encoded CV editor, build-time PDF and this streaming AI assistant.",
     tools: [labels.svelte, labels.typescript, labels.tailwind, labels.vercel, labels.llm],
   },
   // Client projects, imported from the previous portfolio (github.com/ErikAouizerate/portfolio).

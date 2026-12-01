@@ -1,6 +1,6 @@
 // No framework, no hydration: this only enhances the buttons of the static CV page.
 
-// Coming back to the CV (`/`) resets the portfolio assistant: its next load starts from a blank
+// Coming back to the CV (`/`) resets the assistant page: its next load starts from a blank
 // prompt. This file is loaded on every page, hence the path check.
 if (window.location.pathname === "/") {
   try {
@@ -8,31 +8,8 @@ if (window.location.pathname === "/") {
   } catch {
     // Storage unavailable: nothing was saved either.
   }
-
-  // On narrow screens (see `portfolio-link` in app.css) the portfolio link appears once the
-  // phone number reaches the top of the screen, i.e. after the title has scrolled away.
-  const anchor = document.querySelector('[data-cv-anchor="portfolio-link"]');
-  if (anchor) {
-    const root = document.documentElement;
-    let pending = false;
-    const update = () => {
-      pending = false;
-      const reached = anchor.getBoundingClientRect().top < window.innerHeight * 0.2;
-      root.classList.toggle("cv-portfolio-link-shown", reached);
-    };
-    root.classList.add("cv-portfolio-link");
-    update();
-    window.addEventListener(
-      "scroll",
-      () => {
-        if (pending) return;
-        pending = true;
-        requestAnimationFrame(update);
-      },
-      { passive: true },
-    );
-  }
 }
+
 // Project dialogs form a carousel in CV order: only the jobs shown on the CV render one.
 function projectDialogs() {
   return [...document.querySelectorAll("dialog.project-dialog")];

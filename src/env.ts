@@ -8,12 +8,12 @@ export const variables = defineEnvVars({
     schema: (value) => value,
   },
 
-  // Portfolio assistant (/api/ask). All optional: without them the endpoint answers 503.
+  // AI assistant (/api/ask). All optional: without them the endpoint answers 503.
   PUBLIC_TURNSTILE_SITE_KEY: {
     public: true,
     static: true,
     schema: (value) => value,
-    description: "Cloudflare Turnstile site key rendered by the portfolio prompt.",
+    description: "Cloudflare Turnstile site key rendered by the assistant prompt.",
   },
   TURNSTILE_SECRET_KEY: {
     schema: (value) => value,

@@ -47,7 +47,8 @@
             <button
               type="button"
               aria-label="Tout afficher"
-              class="rounded-full hover:bg-stone-200 cursor-pointer p-1"
+              data-tip="Tout afficher"
+              class="tip relative rounded-full hover:bg-stone-200 cursor-pointer p-1"
               onclick={onShowAll}
             >
               <IconArrowsVertical size={32} />
@@ -57,7 +58,8 @@
             <button
               type="button"
               aria-label="Réinitialiser la section"
-              class="rounded-full hover:bg-stone-200 cursor-pointer p-1"
+              data-tip="Sélection par défaut"
+              class="tip relative rounded-full hover:bg-stone-200 cursor-pointer p-1"
               onclick={onReset}
             >
               <IconFilter size={32} />
@@ -67,7 +69,8 @@
             <button
               type="button"
               aria-label="Vider la section"
-              class="rounded-full hover:bg-stone-200 cursor-pointer p-1"
+              data-tip="Tout retirer"
+              class="tip relative rounded-full hover:bg-stone-200 cursor-pointer p-1"
               onclick={onRemoveAll}
             >
               <IconTrash size={32} />

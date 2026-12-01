@@ -30,7 +30,8 @@
               <button
                 type="button"
                 aria-label={`Retirer ${item.skill.label}`}
-                class="absolute inset-y-0 -left-1 z-10 invisible group-hover/skill:visible rounded-full cursor-pointer hover:bg-stone-200 p-1"
+                data-tip="Retirer"
+                class="tip absolute inset-y-0 -left-1 z-10 invisible group-hover/skill:visible rounded-full cursor-pointer hover:bg-stone-200 p-1"
                 onclick={() => onRemove(item.index)}
               >
                 <IconX size={20} />

@@ -16,11 +16,9 @@
     showContent?: boolean;
     /** The CV is the whole page (`/`, `/studio`), not a preview: project thumbnails in the margin. */
     fullPage?: boolean;
-    /** Room above the title for floating actions shown at the top until they fit beside the sheet. */
-    headerSpace?: boolean;
   }
 
-  let { view, editable = false, actions, showContent = true, fullPage = false, headerSpace = false }: Props = $props();
+  let { view, editable = false, actions, showContent = true, fullPage = false }: Props = $props();
 
   const canEdit = $derived(editable && actions !== undefined);
 </script>
@@ -29,7 +27,7 @@
   id="cv-page"
   class="cv-document relative md:w-[21cm] md:max-w-full bg-stone-200 print:bg-white min-h-[29.7cm] print:min-h-[29.7cm]"
 >
-  <CvHeader actionsSpace={headerSpace} />
+  <CvHeader />
 
   {#if showContent}
     <main class="bg-white h-full pt-4">

@@ -116,7 +116,8 @@
           <button
             type="button"
             aria-label={mode === 2 ? "Déplier cette expérience" : "Réduire cette expérience"}
-            class="rounded-full hover:bg-stone-200 cursor-pointer p-1"
+            data-tip={mode === 2 ? "Déplier" : "Réduire"}
+            class="tip relative rounded-full hover:bg-stone-200 cursor-pointer p-1"
             onclick={onToggleSmall}
           >
             {#if mode === 2}
@@ -130,7 +131,8 @@
           <button
             type="button"
             aria-label="Ajouter les compétences de cette expérience"
-            class="rounded-full hover:bg-stone-200 cursor-pointer p-1"
+            data-tip="Ajouter ses compétences"
+            class="tip relative rounded-full hover:bg-stone-200 cursor-pointer p-1"
             onclick={() => onAddSkills?.(true)}
           >
             <IconTextPlus size={28} />
@@ -138,7 +140,8 @@
           <button
             type="button"
             aria-label="Remplacer les compétences par celles de cette expérience"
-            class="rounded-full hover:bg-stone-200 cursor-pointer p-1"
+            data-tip="Garder seulement ses compétences"
+            class="tip relative rounded-full hover:bg-stone-200 cursor-pointer p-1"
             onclick={() => onAddSkills?.(false)}
           >
             <IconFilter size={28} />
@@ -148,7 +151,8 @@
           <button
             type="button"
             aria-label="Retirer cette expérience"
-            class="rounded-full hover:bg-stone-200 cursor-pointer p-1"
+            data-tip="Retirer"
+            class="tip relative rounded-full hover:bg-stone-200 cursor-pointer p-1"
             onclick={onRemove}
           >
             <IconTrash size={28} />

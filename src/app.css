@@ -44,7 +44,7 @@ body {
 }
 
 /*
- * Cross-document view transitions: `/` and `/portfolio` are plain page loads (csr = false), so the
+ * Cross-document view transitions: `/`, `/assistant` and `/studio` are plain page loads (csr = false), so the
  * header morph is done by the browser from shared `view-transition-name`s, with zero JavaScript.
  * Unsupported browsers simply navigate without animation.
  */
@@ -62,9 +62,8 @@ body {
   animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
 }
 
-/* Every nav arrow is the same left-pointing icon; the one on `/` is the element itself rotated by
-   180deg. The group interpolates the element transform, so `/` <-> portfolio/studio plays a
-   half-turn while portfolio <-> studio only moves the arrow. */
+/* The back arrows of the assistant page and of `/studio` share `nav-arrow`, so the arrow moves
+   between them. `/` has no arrow: its link to the assistant is a card. */
 
 ::view-transition-group(nav-arrow) {
   animation-duration: 450ms;
@@ -79,10 +78,8 @@ body {
   animation: 350ms ease-in 300ms both vt-fade-in;
 }
 
-/* Silver light sweeping across the portfolio button on `/`, CSS only. The element is rotated by
-   180deg (see nav-arrow above), so the band travels from +x to -x to move left to right on
-   screen. */
-@utility portfolio-shine {
+/* Light sweeping across the assistant links of `/`, CSS only. */
+@utility cta-shine {
   overflow: hidden;
 
   &::after {
@@ -93,49 +90,121 @@ body {
     background: linear-gradient(
       70deg,
       transparent 25%,
-      rgb(203 213 225 / 0.55) 42%,
-      rgb(255 255 255 / 0.95) 50%,
-      rgb(203 213 225 / 0.55) 58%,
+      rgb(255 255 255 / 0.18) 42%,
+      rgb(255 255 255 / 0.45) 50%,
+      rgb(255 255 255 / 0.18) 58%,
       transparent 75%
     );
-    transform: translateX(150%);
+    transform: translateX(-150%);
   }
 
   @media (prefers-reduced-motion: no-preference) {
     &::after {
-      animation: portfolio-shine 2.5s ease-in-out 1s infinite;
+      animation: cta-shine 3.5s ease-in-out 1s infinite;
     }
   }
 }
 
-@keyframes portfolio-shine {
+@keyframes cta-shine {
   from {
-    transform: translateX(150%);
-  }
-  50%,
-  to {
     transform: translateX(-150%);
   }
+  45%,
+  to {
+    transform: translateX(150%);
+  }
 }
 
-/* On narrow screens the portfolio link of `/` would sit on the CV title: `static/cv.js` adds
-   `cv-portfolio-link` to <html> (hidden) and `cv-portfolio-link-shown` once the phone number is
-   reached. Without JavaScript the link simply stays visible. */
-@utility portfolio-link {
-  transition:
-    opacity 300ms ease-out,
-    visibility 300ms;
+/* Hover tooltip from `data-tip`, CSS only (usable on `/`). Above the element by default;
+   `tip-left` puts it on the left, e.g. for the toolbars in the right margin. The element must be
+   positioned. The bubble is `display: none` until shown, so hidden bubbles never widen the page;
+   touch screens have no hover, so it is never shown there. */
+@utility tip {
+  &::after {
+    content: attr(data-tip);
+    position: absolute;
+    z-index: 30;
+    bottom: calc(100% + 0.375rem);
+    left: 50%;
+    display: none;
+    padding: 0.25rem 0.5rem;
+    border-radius: 0.375rem;
+    background: var(--color-primary);
+    color: #fff;
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1rem;
+    white-space: nowrap;
+    pointer-events: none;
+    translate: -50% 0;
+    transition:
+      opacity 150ms ease-out,
+      translate 150ms ease-out;
+  }
 
-  @variant max-sheet {
-    :root.cv-portfolio-link:not(.cv-portfolio-link-shown) & {
-      opacity: 0;
-      visibility: hidden;
+  @media (hover: hover) {
+    &:hover::after,
+    &:focus-visible::after {
+      display: block;
+
+      @starting-style {
+        opacity: 0;
+        translate: -50% 0.25rem;
+      }
+    }
+  }
+
+  @media print {
+    &::after {
+      display: none !important;
     }
   }
 }
 
-/* Silver light running around the border of the project thumbnails, in the colors of
-   `portfolio-shine`. A conic gradient turns behind a mask that only keeps a 2px ring. */
+@utility tip-left {
+  &::after {
+    top: 50%;
+    bottom: auto;
+    left: auto;
+    right: calc(100% + 0.5rem);
+    translate: 0 -50%;
+  }
+
+  @media (hover: hover) {
+    &:hover::after,
+    &:focus-visible::after {
+      @starting-style {
+        opacity: 0;
+        translate: 0.25rem -50%;
+      }
+    }
+  }
+}
+
+/* A short nudge to the right every few seconds, calling for the click. It animates `transform`,
+   so Tailwind's `hover:translate-*` (the `translate` property) still applies on top. */
+@utility cta-nudge {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: cta-nudge 4s ease-in-out 1.5s infinite;
+  }
+}
+
+@keyframes cta-nudge {
+  0%,
+  16%,
+  100% {
+    transform: translateX(0);
+  }
+  5%,
+  12% {
+    transform: translateX(6px);
+  }
+  8.5% {
+    transform: translateX(2px);
+  }
+}
+
+/* Silver light running around the border of the project thumbnails. A conic gradient turns behind a mask that only keeps a 2px ring. */
 @property --shine-angle {
   syntax: "<angle>";
   inherits: false;

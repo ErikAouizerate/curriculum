@@ -7,9 +7,9 @@
 </script>
 
 <svelte:head>
-  <title>Portfolio — Érik Aouizerate</title>
-  <link rel="canonical" href="https://www.erik-aouizerate.me/portfolio" />
-  <!-- Kept out of search indexes while the portfolio is being built. -->
+  <title>Assistant IA — Érik Aouizerate</title>
+  <link rel="canonical" href="https://www.erik-aouizerate.me/assistant" />
+  <!-- Kept out of search indexes while the assistant is being built. -->
   <meta name="robots" content="noindex" />
 </svelte:head>
 

@@ -89,11 +89,14 @@
   });
 
   const topActions =
-    "print:hidden fixed z-10 top-0 right-0 flex flex-row gap-1 m-2 sheet:right-auto sheet:flex-col sheet:m-4 sheet:ml-[calc(calc(calc(100vw-21cm)/2)+21cm)]";
+    "print:hidden fixed z-10 top-0 right-0 flex flex-row gap-1 m-2 px-2 py-1 rounded-2xl bg-white/90 shadow-lg sheet:p-0 sheet:rounded-none sheet:bg-transparent sheet:shadow-none sheet:right-auto sheet:flex-col sheet:gap-2 sheet:m-4 sheet:ml-[calc(calc(calc(100vw-21cm)/2)+21cm)]";
   const bottomActions =
-    "print:hidden fixed z-10 bottom-0 left-1/2 -translate-x-1/2 flex flex-row gap-2 mb-2 rounded-full bg-white shadow-lg sheet:left-auto sheet:translate-x-0 sheet:flex-col sheet:rounded-none sheet:bg-transparent sheet:shadow-none sheet:m-4 sheet:ml-[calc(calc(calc(100vw-21cm)/2)+21cm)]";
+    "print:hidden fixed z-10 bottom-0 left-1/2 -translate-x-1/2 flex flex-row gap-2 mb-2 px-2 py-1 rounded-full bg-white shadow-lg sheet:left-auto sheet:translate-x-0 sheet:flex-col sheet:p-0 sheet:rounded-none sheet:bg-transparent sheet:shadow-none sheet:m-4 sheet:ml-[calc(calc(calc(100vw-21cm)/2)+21cm)]";
+  // The editing tools show a discreet caption under their icon; share/print/PDF speak for themselves.
   const action =
-    "rounded-full cursor-pointer hover:bg-stone-200 p-2 text-primary bg-white/70";
+    "group flex w-16 cursor-pointer flex-col items-center gap-0.5 text-primary disabled:cursor-auto disabled:opacity-30";
+  const icon = "rounded-full bg-white/70 p-2 group-hover:bg-stone-200 group-disabled:bg-white/70";
+  const caption = "text-center text-[11px]/tight text-stone-500";
 </script>
 
 <svelte:head>
@@ -101,50 +104,57 @@
   <meta name="robots" content="noindex" />
 </svelte:head>
 
-<div class="relative mb-6 pb-20 sheet:pb-0">
+<div class="relative mb-6 pb-24 sheet:pb-0">
+  <!-- How the editor works: a card in the left margin from xl, above the sheet before that (it
+       clears the toolbar fixed at the top on phones). -->
+  <section
+    class="mx-auto px-4 pt-24 pb-4 print:hidden sheet:pt-6 md:w-[21cm] md:max-w-full md:px-0 xl:absolute xl:top-4 xl:right-[calc(50%+10.5cm+1rem)] xl:w-56 xl:p-0"
+  >
+    <div class="rounded-2xl bg-white p-4 text-sm text-stone-600 shadow-sm ring-1 ring-stone-200">
+      <h1 class="font-semibold text-primary">Composez votre CV</h1>
+      <p class="mt-1">
+        <!-- Mouse or touch wording, from the primary pointer; without one, from the screen size. -->
+        <span class="hidden pointer-fine:inline pointer-none:sheet:inline">Survolez</span><span
+          class="hidden pointer-coarse:inline pointer-none:max-sheet:inline">Touchez</span> un titre de section, une compétence ou une expérience pour la retirer,
+        réduire une expérience ou reprendre ses compétences. Chaque modification met à jour le lien
+        de la page&nbsp;: partagez-le, imprimez le résultat, ou revenez en arrière avec
+        «&nbsp;Annuler&nbsp;».
+      </p>
+    </div>
+  </section>
+
   <!-- The header is prerendered (it does not depend on the fragment), so it is painted at once
-       and morphs from /portfolio; the content waits for the decoded `#cv=` state. -->
-  <CvDocument view={view} editable actions={actions} showContent={ready} fullPage headerSpace />
+       and morphs from the assistant page; the content waits for the decoded `#cv=` state. -->
+  <CvDocument view={view} editable actions={actions} showContent={ready} fullPage />
 
   <div class={topActions}>
-    <a
-      href="/portfolio"
-      data-sveltekit-reload
-      aria-label="Revenir au portfolio"
-      class="{action} [view-transition-name:nav-arrow]"
-    >
-      <IconArrowLeft size={40} />
+    <a href="/assistant" data-sveltekit-reload aria-label="Revenir à l'assistant" class={action}>
+      <span class="{icon} [view-transition-name:nav-arrow]"><IconArrowLeft size={36} /></span>
+      <span class={caption}>Retour</span>
     </a>
-    <button
-      type="button"
-      aria-label="Tout afficher"
-      class={action}
-      onclick={showEverything}
-    >
-      <IconArrowsVertical size={40} />
+    <button type="button" aria-label="Tout afficher" class={action} onclick={showEverything}>
+      <span class={icon}><IconArrowsVertical size={36} /></span>
+      <span class={caption}>Tout afficher</span>
     </button>
-    <button
-      type="button"
-      aria-label="Réinitialiser le CV"
-      class={action}
-      onclick={reset}
-    >
-      <IconFilter size={40} />
+    <button type="button" aria-label="Réinitialiser le CV" class={action} onclick={reset}>
+      <span class={icon}><IconFilter size={36} /></span>
+      <span class={caption}>Par défaut</span>
     </button>
     <button
       type="button"
       aria-label="Annuler la dernière action"
-      class="{action} disabled:opacity-30 disabled:cursor-auto"
+      class={action}
       disabled={depth === 0}
       onclick={() => window.history.back()}
     >
-      <IconArrowBack size={40} />
+      <span class={icon}><IconArrowBack size={36} /></span>
+      <span class={caption}>Annuler</span>
     </button>
   </div>
 
   <div class={bottomActions}>
     <button type="button" aria-label="Copier le lien" class={action} onclick={share}>
-      <IconShare size={40} />
+      <span class={icon}><IconShare size={36} /></span>
     </button>
     <button
       type="button"
@@ -152,7 +162,7 @@
       class={action}
       onclick={() => window.print()}
     >
-      <IconPrinter size={40} />
+      <span class={icon}><IconPrinter size={36} /></span>
     </button>
     <a
       href="/Erik_Aouizerate_CV.pdf"
@@ -160,7 +170,7 @@
       aria-label="Télécharger le CV en PDF"
       class={action}
     >
-      <IconDownload size={40} />
+      <span class={icon}><IconDownload size={36} /></span>
     </a>
   </div>
 </div>
