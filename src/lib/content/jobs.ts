@@ -149,7 +149,7 @@ export const jobs: Job[] = [
       "Réduction des bundles JavaScript de 20 Mo à 4 Mo (80%)",
       "Automatisation du déploiement sur GitlabCI avec Ansible et Docker Swarm, réduisant le temps de 15 min à 4 min (70%)",
       "Mise en place d'une politique de tests d'intégration avec React testing library",
-      "Optimisation, développement de fonctionnalités et correction de bugs sur les API en Python",
+      "Optimisation, développement de fonctionnalités et correction de bugs sur les API en Python Django",
       "Refactorisation du code React / Redux, augmentant la capacité de développement par sprint de 35%",
       "Création d'un serveur Node d'authentification auprès de Keycloak et Wso2 avec le protocole OAuth2",
       "Collaboration inter-équipes pour le respect des standards météo (norme OGC)",
