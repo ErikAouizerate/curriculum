@@ -478,6 +478,7 @@
         <button
           type="submit"
           disabled={!canSend}
+          data-umami-event="assistant-analyse"
           class="flex items-center gap-2 rounded-full bg-primary px-4 py-2 font-semibold text-white disabled:opacity-40"
         >
           <IconSend size={18} /> Analyser
@@ -608,6 +609,8 @@
     <!-- Always present: the plain studio first, the tailored CV once it exists. -->
     <a
       href={cvHref ?? "/studio"}
+      data-umami-event="assistant-open-studio"
+      data-umami-event-tailored={cvHref ? "yes" : "no"}
       data-sveltekit-reload
       class="mb-3 flex items-center justify-between gap-4 rounded-2xl bg-primary px-5 py-3 text-white shadow-lg hover:bg-primary/90"
     >

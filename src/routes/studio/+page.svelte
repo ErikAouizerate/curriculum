@@ -39,31 +39,37 @@
     cv = (code ? decodeCv(code) : null) ?? defaultCvState();
   }
 
-  function commit(next: CvState): void {
+  // One generic event for every edit, so the dashboard shows whether visitors use the editor.
+  function track(action: string): void {
+    window.umami?.track("studio-edit", { action });
+  }
+
+  function commit(next: CvState, action: string): void {
+    track(action);
     cv = next;
     depth += 1;
     writeCvCode(encodeCv(next), true, { cvDepth: depth });
   }
 
   const actions: CvActions = {
-    showAllSkills: () => commit(showAllSkills(cv)),
-    resetSkills: () => commit(resetSkills(cv)),
-    removeAllSkills: () => commit(removeAllSkills(cv)),
-    removeSkill: (index) => commit(removeSkill(cv, index)),
-    showAllJobs: () => commit(showAllJobs(cv)),
-    resetJobs: () => commit(resetJobs(cv)),
-    removeJob: (index) => commit(removeJob(cv, index)),
-    toggleSmall: (index) => commit(toggleJobSmall(cv, index)),
+    showAllSkills: () => commit(showAllSkills(cv), "showAllSkills"),
+    resetSkills: () => commit(resetSkills(cv), "resetSkills"),
+    removeAllSkills: () => commit(removeAllSkills(cv), "removeAllSkills"),
+    removeSkill: (index) => commit(removeSkill(cv, index), "removeSkill"),
+    showAllJobs: () => commit(showAllJobs(cv), "showAllJobs"),
+    resetJobs: () => commit(resetJobs(cv), "resetJobs"),
+    removeJob: (index) => commit(removeJob(cv, index), "removeJob"),
+    toggleSmall: (index) => commit(toggleJobSmall(cv, index), "toggleSmall"),
     addSkills: (jobIndex, keepCurrent) =>
-      commit(applyJobSkills(cv, jobIndex, keepCurrent)),
+      commit(applyJobSkills(cv, jobIndex, keepCurrent), keepCurrent ? "addSkills" : "replaceSkills"),
   };
 
   function reset(): void {
-    commit(defaultCvState());
+    commit(defaultCvState(), "reset");
   }
 
   function showEverything(): void {
-    commit(showAll());
+    commit(showAll(), "showAll");
   }
 
   async function share(): Promise<void> {
@@ -145,7 +151,10 @@
       aria-label="Annuler la dernière action"
       class={action}
       disabled={depth === 0}
-      onclick={() => window.history.back()}
+      onclick={() => {
+        track("undo");
+        window.history.back();
+      }}
     >
       <span class={icon}><IconArrowBack size={36} /></span>
       <span class={caption}>Annuler</span>
@@ -153,12 +162,19 @@
   </div>
 
   <div class={bottomActions}>
-    <button type="button" aria-label="Copier le lien" class={action} onclick={share}>
+    <button
+      type="button"
+      aria-label="Copier le lien"
+      data-umami-event="cv-share"
+      class={action}
+      onclick={share}
+    >
       <span class={icon}><IconShare size={36} /></span>
     </button>
     <button
       type="button"
       aria-label="Imprimer le CV"
+      data-umami-event="cv-print"
       class={action}
       onclick={() => window.print()}
     >
@@ -168,6 +184,7 @@
       href="/Erik_Aouizerate_CV.pdf"
       download="Erik_Aouizerate_CV.pdf"
       aria-label="Télécharger le CV en PDF"
+      data-umami-event="cv-download"
       class={action}
     >
       <span class={icon}><IconDownload size={36} /></span>

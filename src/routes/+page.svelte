@@ -101,6 +101,8 @@
     href="/assistant"
     data-sveltekit-reload
     aria-label="Tester mon profil sur votre offre"
+    data-umami-event="cv-open-assistant"
+    data-umami-event-from="card"
     class="{topAction} cta-shine cta-nudge flex w-fit flex-col gap-3 rounded-full bg-primary bg-[radial-gradient(circle_at_100%_0%,rgb(252_163_17/0.28),transparent_55%)] p-1.5 text-white shadow-xl ring-1 ring-white/10 transition hover:-translate-y-1 hover:shadow-2xl xl:w-60 xl:rounded-2xl xl:p-5"
   >
     <span
@@ -125,6 +127,8 @@
       href="/assistant"
       data-sveltekit-reload
       aria-label="Tester mon profil sur votre offre"
+      data-umami-event="cv-open-assistant"
+      data-umami-event-from="bottom-bar"
       class="sheet:hidden cta-shine cta-nudge relative my-1.5 ml-1.5 flex items-center gap-2 rounded-full bg-primary py-1 pr-1 pl-4 font-semibold whitespace-nowrap text-white"
     >
       Assistant IA
@@ -132,16 +136,17 @@
         <IconArrowRight size={22} stroke={2.5} />
       </span>
     </a>
-    <button type="button" data-cv-action="share" aria-label="Copier le lien" data-tip="Copier le lien" class={action}>
+    <button type="button" data-cv-action="share" data-umami-event="cv-share" aria-label="Copier le lien" data-tip="Copier le lien" class={action}>
       <IconShare size={40} />
     </button>
-    <button type="button" data-cv-action="print" aria-label="Imprimer le CV" data-tip="Imprimer" class={action}>
+    <button type="button" data-cv-action="print" data-umami-event="cv-print" aria-label="Imprimer le CV" data-tip="Imprimer" class={action}>
       <IconPrinter size={40} />
     </button>
     <a
       href="/Erik_Aouizerate_CV.pdf"
       download="Erik_Aouizerate_CV.pdf"
       aria-label="Télécharger le CV en PDF"
+      data-umami-event="cv-download"
       data-tip="Télécharger en PDF"
       class={action}
     >

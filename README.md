@@ -163,6 +163,11 @@ Cloudflare Web Analytics is injected at build time by `src/routes/+layout.svelte
 CI, it comes from the GitHub Actions secret of the same name. Without it, the beacon is omitted.
 The Umami Cloud tracker works the same way from `PUBLIC_UMAMI_WEBSITE_ID` (repository variable in
 CI); without it, the tracker is omitted.
+Custom events: on `/`, `data-umami-event` attributes only (no app JavaScript): `cv-open-assistant`
+(`from`: `card` or `bottom-bar`), `cv-share`, `cv-print`, `cv-download` (the last three also on
+`/studio`); on `/assistant`, `assistant-analyse` and `assistant-open-studio` (`tailored`: `yes`/`no`);
+on `/studio`, one generic `studio-edit` event (`action`: the edit, e.g. `removeSkill`, `undo`) sent
+with `window.umami?.track`.
 
 Docker is for optional local development only (`docker compose up`, served at
 [http://curriculum.localhost](http://curriculum.localhost)).
