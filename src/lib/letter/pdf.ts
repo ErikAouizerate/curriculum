@@ -1,9 +1,8 @@
 import PDFDocument from "pdfkit";
 
 import { profile } from "#lib/content/profile.js";
-import type { ContactKind } from "#lib/content/profile.js";
 import { fonts } from "#lib/letter/fonts.generated.js";
-import { icons } from "#lib/letter/icons.js";
+import { icons, letterContactKinds, type LetterContactKind } from "#lib/letter/icons.js";
 import { formatLetterDate, type LetterModel } from "#lib/letter/parse.js";
 
 /**
@@ -26,14 +25,13 @@ const BOTTOM = PAGE_HEIGHT - MARGIN;
 
 const BAND_PADDING = 26;
 const NAME_SIZE = 19;
-const TITLE_SIZE = 9.5;
+const TITLE_SIZE = 11;
 const RULE_HEIGHT = 3;
 
 const CONTACT_SIZE = 9.5;
 const CONTACT_STEP = CONTACT_SIZE + 4;
 const ICON_SIZE = CONTACT_SIZE * 1.1;
 const ICON_GAP = 4;
-const CONTACT_GAP = 16;
 
 const RECIPIENT_WIDTH = 220;
 
@@ -46,10 +44,10 @@ const SIGNATURE_GAP = 28;
 const SIGNATURE_HEIGHT = 13;
 
 /** Web links are underlined so they are recognisable on paper; phone and mail stay plain. */
-const UNDERLINED = new Set<ContactKind>(["linkedin", "github", "website"]);
+const UNDERLINED = new Set<LetterContactKind>(["linkedin"]);
 
 interface ContactItem {
-  kind: ContactKind;
+  kind: LetterContactKind;
   label: string;
   href: string;
   width: number;
@@ -58,7 +56,7 @@ interface ContactItem {
 const lineGapFor = (size: number): number => size * LINE_GAP_RATIO;
 const paragraphGapFor = (size: number): number => size * PARAGRAPH_GAP_RATIO;
 
-function drawIcon(doc: PDFKit.PDFDocument, kind: ContactKind, x: number, y: number): void {
+function drawIcon(doc: PDFKit.PDFDocument, kind: LetterContactKind, x: number, y: number): void {
   doc
     .save()
     .translate(x, y)
@@ -71,53 +69,49 @@ function drawIcon(doc: PDFKit.PDFDocument, kind: ContactKind, x: number, y: numb
   doc.stroke().restore();
 }
 
-/** Contacts as wide as the page allows: greedy wrapping, so a new label never overflows. */
-function contactLines(doc: PDFKit.PDFDocument): ContactItem[][] {
+function contactItems(doc: PDFKit.PDFDocument): ContactItem[] {
   doc.font("inter").fontSize(CONTACT_SIZE);
-  const lines: ContactItem[][] = [];
-  let line: ContactItem[] = [];
-  let used = 0;
-
-  for (const contact of profile.contacts) {
-    const width = ICON_SIZE + ICON_GAP + doc.widthOfString(contact.label);
-    if (line.length > 0 && used + CONTACT_GAP + width > CONTENT_WIDTH) {
-      lines.push(line);
-      line = [];
-      used = 0;
-    }
-    used += (line.length > 0 ? CONTACT_GAP : 0) + width;
-    line.push({ kind: contact.kind, label: contact.label, href: contact.href, width });
-  }
-  if (line.length > 0) lines.push(line);
-  return lines;
+  return letterContactKinds.map((kind) => {
+    const contact = profile.contacts.find((entry) => entry.kind === kind);
+    if (!contact) throw new Error(`missing contact: ${kind}`);
+    return {
+      kind,
+      label: contact.label,
+      href: contact.href,
+      width: ICON_SIZE + ICON_GAP + doc.widthOfString(contact.label),
+    };
+  });
 }
 
-function drawContacts(doc: PDFKit.PDFDocument, lines: ContactItem[][], top: number): void {
-  lines.forEach((line, row) => {
-    let x = MARGIN;
-    const y = top + row * CONTACT_STEP;
-    for (const item of line) {
-      drawIcon(doc, item.kind, x, y);
-      doc
-        .font("inter")
-        .fontSize(CONTACT_SIZE)
-        .fillColor(ON_PRIMARY)
-        .text(item.label, x + ICON_SIZE + ICON_GAP, y + ICON_SIZE / 2 - CONTACT_SIZE * 0.35, {
-          link: item.href,
-          underline: UNDERLINED.has(item.kind),
-          lineBreak: false,
-        });
-      x += item.width + CONTACT_GAP;
-    }
-  });
+/** Space between: the contacts share one line, evenly spread over the whole content width. */
+function drawContacts(doc: PDFKit.PDFDocument, items: ContactItem[], y: number): void {
+  const spread =
+    items.length > 1
+      ? (CONTENT_WIDTH - items.reduce((sum, item) => sum + item.width, 0)) / (items.length - 1)
+      : 0;
+  let x = MARGIN;
+  for (const item of items) {
+    drawIcon(doc, item.kind, x, y);
+    doc
+      .font("inter")
+      .fontSize(CONTACT_SIZE)
+      .fillColor(ON_PRIMARY)
+      .text(item.label, x + ICON_SIZE + ICON_GAP, y + ICON_SIZE / 2 - CONTACT_SIZE * 0.35, {
+        underline: UNDERLINED.has(item.kind),
+        lineBreak: false,
+      });
+    // One annotation over icon and label, so the whole contact is clickable.
+    doc.link(x, y - 2, item.width, ICON_SIZE + 4, item.href);
+    x += item.width + spread;
+  }
 }
 
 /** Draws the band and its rule; returns the y where the page content can start. */
 function drawHeader(doc: PDFKit.PDFDocument): number {
-  const lines = contactLines(doc);
+  const items = contactItems(doc);
   const nameBaseline = BAND_PADDING + NAME_SIZE;
   const contactTop = BAND_PADDING + 24 + 8;
-  const bandHeight = contactTop + lines.length * CONTACT_STEP + 6;
+  const bandHeight = contactTop + CONTACT_STEP + 6;
 
   doc.rect(0, 0, PAGE_WIDTH, bandHeight).fill(PRIMARY);
   doc
@@ -135,7 +129,7 @@ function drawHeader(doc: PDFKit.PDFDocument): number {
       align: "right",
       lineBreak: false,
     });
-  drawContacts(doc, lines, contactTop);
+  drawContacts(doc, items, contactTop);
   doc.rect(0, bandHeight, PAGE_WIDTH, RULE_HEIGHT).fill(SECONDARY);
 
   return bandHeight + RULE_HEIGHT;
