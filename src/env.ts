@@ -45,4 +45,10 @@ export const variables = defineEnvVars({
     schema: (value) => value,
     description: "Upstash Redis REST token used by the rate limiter.",
   },
+
+  // Letter PDF (POST /api/lettre). Optional: without it the endpoint answers 503.
+  LETTER_TOKEN: {
+    schema: (value) => value,
+    description: "Shared secret of POST /api/lettre, sent as `Authorization: Bearer <token>`.",
+  },
 });

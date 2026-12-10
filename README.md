@@ -35,10 +35,17 @@ Personal CV/résumé site — SvelteKit 3 + Svelte 5 + TypeScript + Tailwind CSS
   The editing tools carry a short caption, a card explains the editor (left margin from `xl`,
   above the sheet before), and the in-sheet controls show hover tooltips. The CV header is prerendered so it paints at
   once (and morphs from `/assistant`); skills and jobs appear once the fragment is decoded.
+- `/lettre` — a personal tool (hydrated, `noindex`, excluded from `robots.txt`): the letter is
+  pasted as plain text — recipient block, `Objet :` line, body — and `POST /api/lettre` returns the
+  A4 PDF laid out in the CV's colours with Inter, about 30 KB. The endpoint needs
+  `Authorization: Bearer $LETTER_TOKEN`, is rate-limited per IP (20/h) and stores nothing: the text
+  only travels into the response.
 - `src/lib/content/` — typed editorial content (jobs, skills, schools, labels, profile).
 - `src/lib/components/` — presentational Svelte components, no browser API, no state.
 - `src/lib/cv.ts` — default state, view model, pure state transitions.
 - `src/lib/cv-codec.ts` — versioned bit-field codec for the URL state.
+- `src/lib/letter/` — pure letter parser (recipient / subject / paragraphs), pdfkit renderer and
+  the embedded font module (`fonts.generated.ts`).
 - `scripts/pdf.mjs` — serves the static build and prints `/` to A4 with Playwright. The print CSS
   (`@page`, `print:` twins) is meant to produce the same page breaks in the browser's own print
   dialog as in this PDF.
@@ -70,6 +77,7 @@ Open [http://localhost:3000](http://localhost:3000). The editor is at
 | `pnpm test` | Vitest (codec, view model, content validation) |
 | `pnpm pdf` | Build output → `Erik_Aouizerate_CV.pdf` (needs Chromium) |
 | `bash scripts/compress-pdf.sh <pdf>` | Compress a PDF with Ghostscript |
+| `node scripts/letter-fonts.mjs` | Regenerate the Inter faces embedded in the letter PDF |
 
 `pnpm pdf` uses Playwright. Install the browser once with
 `pnpm exec playwright install chromium`, or use an existing Chrome with
@@ -100,7 +108,7 @@ The site exposes machine-readable entry points for search engines and AI agents:
   `src/lib/content/` (never hand-edited).
 - `/sitemap.xml` — the canonical page URL.
 - `/robots.txt` — allows search and AI input, disallows model training
-  (`Content-Signal: search=yes, ai-input=yes, ai-train=no`) and excludes `/studio`.
+  (`Content-Signal: search=yes, ai-input=yes, ai-train=no`) and excludes `/studio` and `/lettre`.
 - The HTML head declares both files with `rel="describedby"` and
   `rel="alternate" type="text/markdown"`.
 
@@ -139,8 +147,12 @@ integration can stay connected. Required repository secrets: `VERCEL_TOKEN`, `VE
 settings, use the **SvelteKit** framework preset and the `pnpm build` build command; `vercel build`
 runs it again before the PDF is added to `.vercel/output/static`.
 
-Every page is prerendered. `@sveltejs/adapter-vercel` emits a catch-all function for unknown
-paths and error rendering, and one function for `/api/ask`.
+Every page is prerendered. `@sveltejs/adapter-vercel` emits one catch-all function for unknown
+paths and error rendering, which also serves `/api/ask` and `/api/lettre`.
+
+The letter endpoint needs `LETTER_TOKEN` in the Vercel project environment (without it the
+endpoint answers 503). It renders the PDF in memory with pdfkit — no Chromium, no storage — after
+a per-network rate limit, and returns it with `content-disposition: attachment`.
 
 The assistant endpoint checks, in order: same `Origin`, input length (≤ 10 000 chars), a burst
 limit (10/min per visitor, 300/min site-wide), a Cloudflare Turnstile token (action `ask`,

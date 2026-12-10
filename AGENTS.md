@@ -82,7 +82,8 @@ These rules are what keep the CV fast and statically deployable.
 - **Agent discovery is part of the public surface.** `static/llms.txt`, `static/robots.txt`,
   `static/sitemap.xml` and the prerendered `src/routes/llms-full.txt/+server.ts` are shipped on
   purpose. `llms-full.txt` is generated from `src/lib/content/`; never hand-edit it. `robots.txt`
-  currently sets `Content-Signal: search=yes, ai-input=yes, ai-train=no` and excludes `/studio`.
+  currently sets `Content-Signal: search=yes, ai-input=yes, ai-train=no` and excludes `/studio` and
+  `/lettre`.
 - **Content is separate from presentation.** Editorial changes go in `src/lib/content/`; dates are
   `YYYY-MM`, and job tools reference `labels` so typos fail `pnpm test`.
 - **Images stay optimized.** `static/icons/` contains only referenced assets, as SVG or 64×64
@@ -105,9 +106,12 @@ Vercel Git integration.
 - Required secrets: `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`. Optional repository variable:
   `PUBLIC_CLOUDFLARE_ANALYTICS_TOKEN` and `PUBLIC_UMAMI_WEBSITE_ID` (injected into the build; omit
   them to disable analytics). The Vercel project must
-  use the SvelteKit framework preset and the `pnpm build` build command.
-- Every route is prerendered; the adapter still emits a catch-all function used only for unknown
-  paths and error rendering, never for `/` or `/studio`.
+  use the SvelteKit framework preset and the `pnpm build` build command, and must carry the
+  runtime variables of `src/env.ts` — including `LETTER_TOKEN`: without it `POST /api/lettre`
+  answers 503.
+- Every route is prerendered; the adapter still emits a single catch-all function, used for
+  unknown paths and error rendering and for `/api/ask` and `/api/lettre`, never for `/` or
+  `/studio`.
 - `vercel.json` sets `ignoreCommand: "exit 0"`, so Vercel skips every Git-triggered build
   (`0` = skip, `1` = build) and only the GitHub Action deploys. The Git integration can stay
   connected.
@@ -143,21 +147,29 @@ Recorded as Basic Memory decisions (`guidelines/curriculum/`).
   integration is disabled in favour of `vercel --prebuilt` from CI, so the build-time PDF is part
   of the deployment.
 - **State in the URL, one stateless endpoint** — there is no database; the CV selection is encoded
-  in the fragment and never sent to a server. The only backend is `POST /api/ask` (AI
-  assistant): Upstash Redis holds rate-limit counters only, and visitor prompts are never stored.
+  in the fragment and never sent to a server. The public backends are `POST /api/ask` (AI
+  assistant) and `POST /api/lettre` (letter PDF): Upstash Redis holds rate-limit counters only, and
+  visitor prompts, letter texts and generated PDFs are never stored.
+- **Letter PDF rendered with pdfkit, not Chromium** — `POST /api/lettre` returns the file in a 2.9 MB
+  function, no cold-start of a headless browser, no post-processing needed (text only, ~30 KB). The
+  price is a second layout, in `src/lib/letter/pdf.ts`, next to the HTML pages; it shares the
+  content model with the parser but not the components. The Inter faces are embedded from
+  `src/lib/letter/fonts.generated.ts` because fontkit cannot subset woff2 or variable faces.
 - **AI assistant on OpenCode Go** — accepted risk: OpenCode's terms describe Go as for
   internal coding-agent use. The base URL/key are env vars so switching to OpenCode Zen
   (pay-as-you-go, same models) needs no code change. Its global cap shares the Go allowance.
 
 ## Project structure
 
-- `src/routes/` — `/` (static CV), `/assistant` (AI assistant), `/studio` (editor), `api/ask` (assistant endpoint)
+- `src/routes/` — `/` (static CV), `/assistant` (AI assistant), `/studio` (editor), `/lettre` (letter tool), `api/ask` (assistant endpoint), `api/lettre` (letter PDF endpoint)
 - `src/lib/ask/` — assistant system prompt, event validation, tailored-CV state, client-identity and Turnstile checks (pure, tested)
+- `src/lib/letter/` — letter parser (pure, tested), pdfkit renderer and the embedded font module
 - `src/lib/content/` — editorial data (jobs, skills, schools, labels, profile)
 - `src/lib/components/` — presentational CV components
 - `src/lib/cv.ts` — default state, view model, pure transitions
 - `src/lib/cv-codec.ts` / `cv-hash.ts` — state encoding and fragment access
 - `scripts/pdf.mjs` — static server + Playwright PDF generation
+- `scripts/letter-fonts.mjs` — regenerates the Inter faces embedded in the letter PDF
 - `docs/superpowers/specs/` — versioned design specs
 - `docs/assets/` — large design assets kept out of the deployed site
 
@@ -174,4 +186,5 @@ Recorded as Basic Memory decisions (`guidelines/curriculum/`).
 - `pnpm test` — Vitest
 - `pnpm pdf` — generate `Erik_Aouizerate_CV.pdf` from the build
 - `bash scripts/compress-pdf.sh <pdf>` — compress a PDF with Ghostscript
+- `node scripts/letter-fonts.mjs` — regenerate the Inter faces embedded in the letter PDF
 - `docker compose up` — optional containerized dev, served at http://curriculum.localhost
