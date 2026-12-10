@@ -151,7 +151,8 @@ Recorded as Basic Memory decisions (`guidelines/curriculum/`).
   assistant) and `POST /api/lettre` (letter PDF): Upstash Redis holds rate-limit counters only, and
   visitor prompts, letter texts and generated PDFs are never stored.
 - **Letter PDF rendered with pdfkit, not Chromium** — `POST /api/lettre` returns the file in a 2.9 MB
-  function, no cold-start of a headless browser, no post-processing needed (text only, ~30 KB). The
+  function, no cold-start of a headless browser, no post-processing needed (text only, ~20 KB; the
+  body shrinks by half-points, down to 9 pt, so the letter and its signature stay on one page). The
   price is a second layout, in `src/lib/letter/pdf.ts`, next to the HTML pages; it shares the
   content model with the parser but not the components. The Inter faces are embedded from
   `src/lib/letter/fonts.generated.ts` because fontkit cannot subset woff2 or variable faces.

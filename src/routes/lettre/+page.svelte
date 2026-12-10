@@ -115,8 +115,8 @@ Second paragraphe.`;
   <header class="flex flex-col gap-1">
     <h1 class="text-2xl font-bold text-primary">Lettre de motivation</h1>
     <p class="text-sm text-stone-600">
-      Collez le texte de la lettre, puis téléchargez-la en PDF, mise en page comme le CV (A4, une
-      page, environ 30 Ko).
+      Collez le texte de la lettre, puis téléchargez-la en PDF, mise en page comme le CV. A4, une
+      page : le corps se réduit légèrement si la lettre est longue (environ 20 Ko).
     </p>
   </header>
 

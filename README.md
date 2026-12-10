@@ -37,7 +37,8 @@ Personal CV/résumé site — SvelteKit 3 + Svelte 5 + TypeScript + Tailwind CSS
   once (and morphs from `/assistant`); skills and jobs appear once the fragment is decoded.
 - `/lettre` — a personal tool (hydrated, `noindex`, excluded from `robots.txt`): the letter is
   pasted as plain text — recipient block, `Objet :` line, body — and `POST /api/lettre` returns the
-  A4 PDF laid out in the CV's colours with Inter, about 30 KB. The endpoint needs
+  A4 PDF laid out in the CV's colours with Inter, about 20 KB: the body shrinks by half-points so
+the letter, its signature included, stays on one page. The endpoint needs
   `Authorization: Bearer $LETTER_TOKEN`, is rate-limited per IP (20/h) and stores nothing: the text
   only travels into the response.
 - `src/lib/content/` — typed editorial content (jobs, skills, schools, labels, profile).
