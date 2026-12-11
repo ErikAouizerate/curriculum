@@ -28,7 +28,7 @@ const BOTTOM = PAGE_HEIGHT - MARGIN;
 /** Space above the first contact line inside the band. */
 const BAND_TOP = 30;
 const NAME_SIZE = 22;
-const TITLE_SIZE = 16;
+const TITLE_SIZE = 13; // ends 19 pt before the mail icon: the two columns never meet
 const RULE_HEIGHT = 3;
 
 const CONTACT_SIZE = 9.5;
