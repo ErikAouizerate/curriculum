@@ -1,4 +1,5 @@
 import PDFDocument from "pdfkit";
+import svgpath from "svgpath";
 
 import { profile } from "#lib/content/profile.js";
 import { fonts } from "#lib/letter/fonts.generated.js";
@@ -24,14 +25,17 @@ const CONTENT_WIDTH = PAGE_WIDTH - 2 * MARGIN;
 const RIGHT = PAGE_WIDTH - MARGIN;
 const BOTTOM = PAGE_HEIGHT - MARGIN;
 
+const BAND_TOP = 22; // space above the name inside the band
 const NAME_SIZE = 19;
 const TITLE_SIZE = 13;
 const RULE_HEIGHT = 3;
 
 const CONTACT_SIZE = 9.5;
-const CONTACT_STEP = CONTACT_SIZE + 4;
+const CONTACT_STEP = 17; // one contact line to the next
 const ICON_SIZE = CONTACT_SIZE * 1.1;
 const ICON_GAP = 4;
+/** Half the cap height of Inter: centres an icon on a line of text. */
+const CAP_CENTER = 0.363;
 
 const RECIPIENT_WIDTH = 210;
 
@@ -43,9 +47,6 @@ const PARAGRAPH_GAP_RATIO = 0.85;
 const SIGNATURE_GAP = 28;
 const SIGNATURE_HEIGHT = 13;
 
-/** Web links are underlined so they are recognisable on paper; phone and mail stay plain. */
-const UNDERLINED = new Set<LetterContactKind>(["linkedin", "website", "github"]);
-
 interface ContactItem {
   kind: LetterContactKind;
   label: string;
@@ -56,16 +57,24 @@ interface ContactItem {
 const lineGapFor = (size: number): number => size * LINE_GAP_RATIO;
 const paragraphGapFor = (size: number): number => size * PARAGRAPH_GAP_RATIO;
 
-function drawIcon(doc: PDFKit.PDFDocument, kind: LetterContactKind, x: number, y: number): void {
+/**
+ * pdfkit resolves relative moves and arcs by itself and gets the complex faces wrong (the GitHub
+ * mark came out deformed), so every path is flattened to absolute segments and cubic curves first.
+ */
+function toAbsolute(path: string): string {
+  return svgpath(path).abs().unshort().unarc().round(2).toString();
+}
+
+function drawIcon(doc: PDFKit.PDFDocument, kind: LetterContactKind, x: number, top: number): void {
   doc
     .save()
-    .translate(x, y)
+    .translate(x, top)
     .scale(ICON_SIZE / 24)
     .lineWidth(2)
     .lineCap("round")
     .lineJoin("round")
     .strokeColor(SECONDARY);
-  for (const path of icons[kind]) doc.path(path);
+  for (const path of icons[kind]) doc.path(toAbsolute(path));
   doc.stroke().restore();
 }
 
@@ -83,32 +92,35 @@ function contactItems(doc: PDFKit.PDFDocument): ContactItem[] {
   });
 }
 
-/** One contact per line, right-aligned, each one clickable over its icon and its label. */
-function drawContacts(doc: PDFKit.PDFDocument, items: ContactItem[], top: number): void {
+/**
+ * One contact per line, right-aligned, the first one on the name's baseline. Each one is a single
+ * link annotation over its icon and its label, so the whole item is clickable.
+ */
+function drawContacts(doc: PDFKit.PDFDocument, items: ContactItem[], firstBaseline: number): void {
   items.forEach((item, row) => {
-    const y = top + row * CONTACT_STEP;
+    const baseline = firstBaseline + row * CONTACT_STEP;
     const x = RIGHT - item.width;
-    drawIcon(doc, item.kind, x, y);
+    drawIcon(doc, item.kind, x, baseline - CONTACT_SIZE * CAP_CENTER - ICON_SIZE / 2);
     doc
       .font("inter")
       .fontSize(CONTACT_SIZE)
       .fillColor(ON_PRIMARY)
-      .text(item.label, x + ICON_SIZE + ICON_GAP, y + ICON_SIZE / 2 - CONTACT_SIZE * 0.35, {
-        underline: UNDERLINED.has(item.kind),
+      .text(item.label, x + ICON_SIZE + ICON_GAP, baseline, {
+        baseline: "alphabetic",
         lineBreak: false,
       });
-    doc.link(x, y - 2, item.width, ICON_SIZE + 4, item.href);
+    doc.link(x, baseline - CONTACT_SIZE - 1, item.width, CONTACT_SIZE * 1.5, item.href);
   });
 }
 
 /** Draws the band and its rule; returns the y where the page content can start. */
 function drawHeader(doc: PDFKit.PDFDocument): number {
   const items = contactItems(doc);
-  const nameBaseline = MARGIN + NAME_SIZE;
+  const nameBaseline = BAND_TOP + NAME_SIZE;
   const titleBaseline = nameBaseline + NAME_SIZE + TITLE_SIZE + 4;
-  const contactTop = MARGIN;
+  const lastBaseline = nameBaseline + (items.length - 1) * CONTACT_STEP;
   const bandHeight =
-    Math.max(titleBaseline + 10, contactTop + items.length * CONTACT_STEP) + 8;
+    Math.max(titleBaseline + TITLE_SIZE * 0.3, lastBaseline + CONTACT_SIZE * 0.4) + 10;
 
   doc.rect(0, 0, PAGE_WIDTH, bandHeight).fill(PRIMARY);
   doc
@@ -121,7 +133,7 @@ function drawHeader(doc: PDFKit.PDFDocument): number {
     .fontSize(TITLE_SIZE)
     .fillColor(ON_PRIMARY)
     .text(profile.title, MARGIN, titleBaseline, { baseline: "alphabetic", lineBreak: false });
-  drawContacts(doc, items, contactTop);
+  drawContacts(doc, items, nameBaseline);
   doc.rect(0, bandHeight, PAGE_WIDTH, RULE_HEIGHT).fill(SECONDARY);
 
   return bandHeight + RULE_HEIGHT;
