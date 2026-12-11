@@ -25,17 +25,21 @@ const CONTENT_WIDTH = PAGE_WIDTH - 2 * MARGIN;
 const RIGHT = PAGE_WIDTH - MARGIN;
 const BOTTOM = PAGE_HEIGHT - MARGIN;
 
-const BAND_TOP = 22; // space above the name inside the band
-const NAME_SIZE = 19;
-const TITLE_SIZE = 13;
+/** Space above the first contact line inside the band. */
+const BAND_TOP = 30;
+const NAME_SIZE = 20;
+const TITLE_SIZE = 14;
+/** Extra space between the name's baseline and the title, for a calmer header. */
+const TITLE_GAP = 8;
 const RULE_HEIGHT = 3;
 
 const CONTACT_SIZE = 9.5;
 const CONTACT_STEP = 17; // one contact line to the next
 const ICON_SIZE = CONTACT_SIZE * 1.1;
 const ICON_GAP = 4;
-/** Half the cap height of Inter: centres an icon on a line of text. */
+/** Inter cap height, in em: centres an icon on a line of text and aligns the name's top. */
 const CAP_CENTER = 0.363;
+const CAP_HEIGHT = 0.727;
 
 const RECIPIENT_WIDTH = 210;
 
@@ -116,8 +120,10 @@ function drawContacts(doc: PDFKit.PDFDocument, items: ContactItem[], firstBaseli
 /** Draws the band and its rule; returns the y where the page content can start. */
 function drawHeader(doc: PDFKit.PDFDocument): number {
   const items = contactItems(doc);
-  const nameBaseline = BAND_TOP + NAME_SIZE;
-  const titleBaseline = nameBaseline + NAME_SIZE + TITLE_SIZE + 4;
+  const firstBaseline = BAND_TOP + CONTACT_SIZE;
+  // The name drops until its top sits on the first contact line's top, whatever its size.
+  const nameBaseline = firstBaseline + (NAME_SIZE - CONTACT_SIZE) * CAP_HEIGHT;
+  const titleBaseline = nameBaseline + NAME_SIZE + TITLE_SIZE + TITLE_GAP;
   const lastBaseline = nameBaseline + (items.length - 1) * CONTACT_STEP;
   const bandHeight =
     Math.max(titleBaseline + TITLE_SIZE * 0.3, lastBaseline + CONTACT_SIZE * 0.4) + 10;
@@ -133,7 +139,7 @@ function drawHeader(doc: PDFKit.PDFDocument): number {
     .fontSize(TITLE_SIZE)
     .fillColor(ON_PRIMARY)
     .text(profile.title, MARGIN, titleBaseline, { baseline: "alphabetic", lineBreak: false });
-  drawContacts(doc, items, nameBaseline);
+  drawContacts(doc, items, firstBaseline);
   doc.rect(0, bandHeight, PAGE_WIDTH, RULE_HEIGHT).fill(SECONDARY);
 
   return bandHeight + RULE_HEIGHT;
