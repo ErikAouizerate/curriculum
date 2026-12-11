@@ -118,12 +118,12 @@ function drawContacts(doc: PDFKit.PDFDocument, items: ContactItem[], firstBaseli
 }
 
 /**
- * The title on two lines: the role, then the stack after the em dash. Anything without a dash
- * stays on one line.
+ * The title on two lines: the role, then the stack that `profile.title` separates with an em dash,
+ * which is dropped. Anything without a dash stays on one line.
  */
 function titleLines(): string[] {
   const [role, stack] = profile.title.split(" — ");
-  return stack ? [`${role} —`, stack] : [profile.title];
+  return stack ? [role, stack] : [profile.title];
 }
 
 /** Draws the band and its rule; returns the y where the page content can start. */
