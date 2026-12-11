@@ -6,9 +6,9 @@ import { icons, letterContactKinds, type LetterContactKind } from "#lib/letter/i
 import { formatLetterDate, type LetterModel } from "#lib/letter/parse.js";
 
 /**
- * One A4 letter in the CV's graphic language. The header is a compact primary band: name on the
- * left, title on the right, then the contacts with their icons, clickable in the PDF. The body
- * size adapts so that the letter and its signature stay on a single page.
+ * One A4 letter in the CV's graphic language. The header is a primary band: the name on the left
+ * with the title just below it, the contacts stacked and right-aligned, one per line, clickable in
+ * the PDF. The body size adapts so that the letter and its signature stay on a single page.
  */
 
 const PRIMARY = "#14213d";
@@ -19,13 +19,13 @@ const ON_PRIMARY = "#cfd4e0";
 // A4 portrait, in points.
 const PAGE_WIDTH = 595.28;
 const PAGE_HEIGHT = 841.89;
-const MARGIN = 48; // ≈ 1.7 cm
+const MARGIN = 42; // ≈ 1.5 cm: the contact column needs the extra width next to the title
 const CONTENT_WIDTH = PAGE_WIDTH - 2 * MARGIN;
+const RIGHT = PAGE_WIDTH - MARGIN;
 const BOTTOM = PAGE_HEIGHT - MARGIN;
 
-const BAND_PADDING = 26;
 const NAME_SIZE = 19;
-const TITLE_SIZE = 11;
+const TITLE_SIZE = 13;
 const RULE_HEIGHT = 3;
 
 const CONTACT_SIZE = 9.5;
@@ -33,7 +33,7 @@ const CONTACT_STEP = CONTACT_SIZE + 4;
 const ICON_SIZE = CONTACT_SIZE * 1.1;
 const ICON_GAP = 4;
 
-const RECIPIENT_WIDTH = 220;
+const RECIPIENT_WIDTH = 210;
 
 /** The body shrinks by half-points, down to the smallest size that still fits one page. */
 const BODY_SIZES = [11, 10.5, 10, 9.5, 9];
@@ -44,7 +44,7 @@ const SIGNATURE_GAP = 28;
 const SIGNATURE_HEIGHT = 13;
 
 /** Web links are underlined so they are recognisable on paper; phone and mail stay plain. */
-const UNDERLINED = new Set<LetterContactKind>(["linkedin"]);
+const UNDERLINED = new Set<LetterContactKind>(["linkedin", "website", "github"]);
 
 interface ContactItem {
   kind: LetterContactKind;
@@ -83,14 +83,11 @@ function contactItems(doc: PDFKit.PDFDocument): ContactItem[] {
   });
 }
 
-/** Space between: the contacts share one line, evenly spread over the whole content width. */
-function drawContacts(doc: PDFKit.PDFDocument, items: ContactItem[], y: number): void {
-  const spread =
-    items.length > 1
-      ? (CONTENT_WIDTH - items.reduce((sum, item) => sum + item.width, 0)) / (items.length - 1)
-      : 0;
-  let x = MARGIN;
-  for (const item of items) {
+/** One contact per line, right-aligned, each one clickable over its icon and its label. */
+function drawContacts(doc: PDFKit.PDFDocument, items: ContactItem[], top: number): void {
+  items.forEach((item, row) => {
+    const y = top + row * CONTACT_STEP;
+    const x = RIGHT - item.width;
     drawIcon(doc, item.kind, x, y);
     doc
       .font("inter")
@@ -100,18 +97,18 @@ function drawContacts(doc: PDFKit.PDFDocument, items: ContactItem[], y: number):
         underline: UNDERLINED.has(item.kind),
         lineBreak: false,
       });
-    // One annotation over icon and label, so the whole contact is clickable.
     doc.link(x, y - 2, item.width, ICON_SIZE + 4, item.href);
-    x += item.width + spread;
-  }
+  });
 }
 
 /** Draws the band and its rule; returns the y where the page content can start. */
 function drawHeader(doc: PDFKit.PDFDocument): number {
   const items = contactItems(doc);
-  const nameBaseline = BAND_PADDING + NAME_SIZE;
-  const contactTop = BAND_PADDING + 24 + 8;
-  const bandHeight = contactTop + CONTACT_STEP + 6;
+  const nameBaseline = MARGIN + NAME_SIZE;
+  const titleBaseline = nameBaseline + NAME_SIZE + TITLE_SIZE + 4;
+  const contactTop = MARGIN;
+  const bandHeight =
+    Math.max(titleBaseline + 10, contactTop + items.length * CONTACT_STEP) + 8;
 
   doc.rect(0, 0, PAGE_WIDTH, bandHeight).fill(PRIMARY);
   doc
@@ -123,12 +120,7 @@ function drawHeader(doc: PDFKit.PDFDocument): number {
     .font("inter")
     .fontSize(TITLE_SIZE)
     .fillColor(ON_PRIMARY)
-    .text(profile.title, MARGIN, nameBaseline, {
-      baseline: "alphabetic",
-      width: CONTENT_WIDTH,
-      align: "right",
-      lineBreak: false,
-    });
+    .text(profile.title, MARGIN, titleBaseline, { baseline: "alphabetic", lineBreak: false });
   drawContacts(doc, items, contactTop);
   doc.rect(0, bandHeight, PAGE_WIDTH, RULE_HEIGHT).fill(SECONDARY);
 
@@ -154,7 +146,11 @@ function fitBody(
       return { size, lineGap: lineGapFor(size), gap };
     }
   }
-  return { size: SMALLEST_BODY, lineGap: lineGapFor(SMALLEST_BODY), gap: paragraphGapFor(SMALLEST_BODY) };
+  return {
+    size: SMALLEST_BODY,
+    lineGap: lineGapFor(SMALLEST_BODY),
+    gap: paragraphGapFor(SMALLEST_BODY),
+  };
 }
 
 export async function renderLetterPdf(
@@ -188,25 +184,25 @@ export async function renderLetterPdf(
     .font("inter")
     .fontSize(10)
     .fillColor(INK)
-    .text(letter.recipient.join("\n"), PAGE_WIDTH - MARGIN - RECIPIENT_WIDTH, contentTop + 26, {
+    .text(letter.recipient.join("\n"), RIGHT - RECIPIENT_WIDTH, contentTop + 24, {
       width: RECIPIENT_WIDTH,
       align: "right",
       lineGap: 2,
     });
 
-  doc.text(formatLetterDate(date), MARGIN, doc.y + 22);
+  doc.text(formatLetterDate(date), MARGIN, doc.y + 20);
   doc
     .font("inter-bold")
     .fontSize(11)
     .fillColor(PRIMARY)
-    .text(`Objet : ${letter.subject}`, MARGIN, doc.y + 18);
+    .text(`Objet : ${letter.subject}`, MARGIN, doc.y + 16);
 
-  const bodyTop = doc.y + 20;
+  const bodyTop = doc.y + 18;
   const body = fitBody(doc, letter.paragraphs, bodyTop);
 
   doc.font("inter").fontSize(body.size).fillColor(INK);
   letter.paragraphs.forEach((paragraph, index) => {
-    doc.text(paragraph, MARGIN, doc.y + (index === 0 ? 20 : body.gap), {
+    doc.text(paragraph, MARGIN, doc.y + (index === 0 ? 18 : body.gap), {
       width: CONTENT_WIDTH,
       align: "justify",
       lineGap: body.lineGap,
@@ -214,10 +210,14 @@ export async function renderLetterPdf(
   });
 
   // Room for a handwritten signature above the printed name.
-  doc.font("inter-bold").fontSize(body.size).fillColor(PRIMARY).text(profile.name, MARGIN, doc.y + SIGNATURE_GAP, {
-    width: CONTENT_WIDTH,
-    align: "right",
-  });
+  doc
+    .font("inter-bold")
+    .fontSize(body.size)
+    .fillColor(PRIMARY)
+    .text(profile.name, MARGIN, doc.y + SIGNATURE_GAP, {
+      width: CONTENT_WIDTH,
+      align: "right",
+    });
 
   doc.end();
   await written;
