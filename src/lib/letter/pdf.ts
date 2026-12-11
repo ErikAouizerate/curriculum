@@ -20,17 +20,15 @@ const ON_PRIMARY = "#cfd4e0";
 // A4 portrait, in points.
 const PAGE_WIDTH = 595.28;
 const PAGE_HEIGHT = 841.89;
-const MARGIN = 42; // ≈ 1.5 cm: the contact column needs the extra width next to the title
+const MARGIN = 40; // ≈ 1.4 cm: the contact column needs the extra width next to the title
 const CONTENT_WIDTH = PAGE_WIDTH - 2 * MARGIN;
 const RIGHT = PAGE_WIDTH - MARGIN;
 const BOTTOM = PAGE_HEIGHT - MARGIN;
 
 /** Space above the first contact line inside the band. */
 const BAND_TOP = 30;
-const NAME_SIZE = 20;
-const TITLE_SIZE = 14;
-/** Extra space between the name's baseline and the title, for a calmer header. */
-const TITLE_GAP = 8;
+const NAME_SIZE = 22;
+const TITLE_SIZE = 16;
 const RULE_HEIGHT = 3;
 
 const CONTACT_SIZE = 9.5;
@@ -123,10 +121,10 @@ function drawHeader(doc: PDFKit.PDFDocument): number {
   const firstBaseline = BAND_TOP + CONTACT_SIZE;
   // The name drops until its top sits on the first contact line's top, whatever its size.
   const nameBaseline = firstBaseline + (NAME_SIZE - CONTACT_SIZE) * CAP_HEIGHT;
-  const titleBaseline = nameBaseline + NAME_SIZE + TITLE_SIZE + TITLE_GAP;
-  const lastBaseline = nameBaseline + (items.length - 1) * CONTACT_STEP;
-  const bandHeight =
-    Math.max(titleBaseline + TITLE_SIZE * 0.3, lastBaseline + CONTACT_SIZE * 0.4) + 10;
+  // The title closes the band, on the last contact line's baseline (the phone number).
+  const lastBaseline = firstBaseline + (items.length - 1) * CONTACT_STEP;
+  const titleBaseline = lastBaseline;
+  const bandHeight = lastBaseline + Math.max(CONTACT_SIZE, TITLE_SIZE) * 0.4 + 8;
 
   doc.rect(0, 0, PAGE_WIDTH, bandHeight).fill(PRIMARY);
   doc
