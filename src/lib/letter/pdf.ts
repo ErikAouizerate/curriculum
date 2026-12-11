@@ -28,9 +28,7 @@ const BOTTOM = PAGE_HEIGHT - MARGIN;
 /** Space above the first contact line inside the band. */
 const BAND_TOP = 30;
 const NAME_SIZE = 22;
-const TITLE_SIZE = 18;
-/** Line height of the two-line title, in em. */
-const TITLE_LINE_HEIGHT = 1.15;
+const TITLE_SIZE = 13; // ends 19 pt before the mail icon: the two columns never meet
 const RULE_HEIGHT = 3;
 
 const CONTACT_SIZE = 9.5;
@@ -117,15 +115,6 @@ function drawContacts(doc: PDFKit.PDFDocument, items: ContactItem[], firstBaseli
   });
 }
 
-/**
- * The title on two lines: the role, then the stack that `profile.title` separates with an em dash,
- * which is dropped. Anything without a dash stays on one line.
- */
-function titleLines(): string[] {
-  const [role, stack] = profile.title.split(" — ");
-  return stack ? [role, stack] : [profile.title];
-}
-
 /** Draws the band and its rule; returns the y where the page content can start. */
 function drawHeader(doc: PDFKit.PDFDocument): number {
   const items = contactItems(doc);
@@ -143,13 +132,11 @@ function drawHeader(doc: PDFKit.PDFDocument): number {
     .fontSize(NAME_SIZE)
     .fillColor("#ffffff")
     .text(profile.name, MARGIN, nameBaseline, { baseline: "alphabetic", lineBreak: false });
-  const lines = titleLines();
-  const lineHeight = TITLE_SIZE * TITLE_LINE_HEIGHT;
-  doc.font("inter").fontSize(TITLE_SIZE).fillColor(ON_PRIMARY);
-  lines.forEach((line, index) => {
-    const baseline = titleBaseline - (lines.length - 1 - index) * lineHeight;
-    doc.text(line, MARGIN, baseline, { baseline: "alphabetic", lineBreak: false });
-  });
+  doc
+    .font("inter")
+    .fontSize(TITLE_SIZE)
+    .fillColor(ON_PRIMARY)
+    .text(profile.title, MARGIN, titleBaseline, { baseline: "alphabetic", lineBreak: false });
   drawContacts(doc, items, firstBaseline);
   doc.rect(0, bandHeight, PAGE_WIDTH, RULE_HEIGHT).fill(SECONDARY);
 
