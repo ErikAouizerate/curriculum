@@ -37,6 +37,26 @@
 
   const view = $derived(toView(cv));
 
+  // Skills the search field can still add: the ones missing from the current selection.
+  const missingSkills = $derived(
+    [
+      ...new Set(
+        view.categories
+          .flatMap((category) => category.skills)
+          .filter((item) => !item.selected)
+          .map((item) => item.skill.label),
+      ),
+    ].sort((a, b) => a.localeCompare(b)),
+  );
+  let search = $state("");
+
+  function addSearchedSkill(): void {
+    const label = search.trim();
+    if (!missingSkills.includes(label)) return;
+    search = "";
+    actions.addToolSkill(label);
+  }
+
   function syncFromHash(): void {
     const { code, order } = readCvFragment();
     const state = (code ? decodeCv(code) : null) ?? defaultCvState();
@@ -113,7 +133,7 @@
     "print:hidden fixed z-10 top-0 right-0 flex flex-row gap-1 m-2 px-2 py-1 rounded-2xl bg-white/90 shadow-lg sheet:p-0 sheet:rounded-none sheet:bg-transparent sheet:shadow-none sheet:right-auto sheet:flex-col sheet:gap-2 sheet:m-4 sheet:ml-[calc(calc(calc(100vw-21cm)/2)+21cm)]";
   const bottomActions =
     "print:hidden fixed z-10 bottom-0 left-1/2 -translate-x-1/2 flex flex-row gap-2 mb-2 px-2 py-1 rounded-full bg-white shadow-lg sheet:left-auto sheet:translate-x-0 sheet:flex-col sheet:p-0 sheet:rounded-none sheet:bg-transparent sheet:shadow-none sheet:m-4 sheet:ml-[calc(calc(calc(100vw-21cm)/2)+21cm)]";
-  // The editing tools show a discreet caption under their icon; share/print/PDF speak for themselves.
+  // The editing tools show a discreet caption under their icon; share and print speak for themselves.
   const action =
     "group flex w-16 cursor-pointer flex-col items-center gap-0.5 text-primary disabled:cursor-auto disabled:opacity-30";
   const icon = "rounded-full bg-white/70 p-2 group-hover:bg-stone-200 group-disabled:bg-white/70";
@@ -140,17 +160,49 @@
         <span class="hidden pointer-fine:inline pointer-none:sheet:inline">Survolez</span><span
           class="hidden pointer-coarse:inline pointer-none:max-sheet:inline">Touchez</span> un titre de section, une compétence ou une expérience pour la retirer,
         réduire une expérience ou reprendre ses compétences. Cliquez sur une technologie d'une
-        expérience pour l'ajouter aux compétences, et glissez une compétence sur une autre pour
-        changer leur ordre (à la souris). Chaque modification met à jour le lien
+        expérience pour l'ajouter aux compétences, tapez son nom dans le champ «&nbsp;Ajouter&nbsp;»
+        pour en ajouter une autre, et glissez une compétence sur une autre pour changer leur ordre
+        (à la souris). Chaque modification met à jour le lien
         de la page&nbsp;: partagez-le, imprimez le résultat, ou revenez en arrière avec
         «&nbsp;Annuler&nbsp;».
       </p>
     </div>
   </section>
 
+  <!-- Adds a skill the jobs never mention. The field lives in the skills section header rather
+       than in a hover toolbar: a text input has to stay put while it is being typed in. -->
+  {#snippet skillsTools()}
+    <input
+      type="text"
+      list="studio-skill-search"
+      placeholder="Ajouter…"
+      aria-label="Ajouter une compétence au CV"
+      bind:value={search}
+      onchange={addSearchedSkill}
+      onkeydown={(event) => {
+        if (event.key !== "Enter") return;
+        event.preventDefault();
+        addSearchedSkill();
+      }}
+      class="min-w-0 max-w-48 flex-1 rounded-md border border-stone-300 bg-white px-2 py-0.5 text-sm font-normal"
+    />
+    <datalist id="studio-skill-search">
+      {#each missingSkills as label (label)}
+        <option value={label}></option>
+      {/each}
+    </datalist>
+  {/snippet}
+
   <!-- The header is prerendered (it does not depend on the fragment), so it is painted at once
        and morphs from the assistant page; the content waits for the decoded `#cv=` state. -->
-  <CvDocument view={view} editable actions={actions} showContent={ready} fullPage />
+  <CvDocument
+    view={view}
+    editable
+    actions={actions}
+    showContent={ready}
+    fullPage
+    {skillsTools}
+  />
 
   <div class={topActions}>
     <a href="/assistant" data-sveltekit-reload aria-label="Revenir à l'assistant" class={action}>

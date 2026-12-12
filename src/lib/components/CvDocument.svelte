@@ -3,6 +3,8 @@
   import CvJob from "#lib/components/CvJob.svelte";
   import CvSection from "#lib/components/CvSection.svelte";
   import CvSkill from "#lib/components/CvSkill.svelte";
+  import type { Snippet } from "svelte";
+
   import type { CvActions, CvView } from "#lib/cv.js";
 
   interface Props {
@@ -16,9 +18,18 @@
     showContent?: boolean;
     /** The CV is the whole page (`/`, `/studio`), not a preview: project thumbnails in the margin. */
     fullPage?: boolean;
+    /** Editor controls of the skills section (the search field), rendered by the page. */
+    skillsTools?: Snippet;
   }
 
-  let { view, editable = false, actions, showContent = true, fullPage = false }: Props = $props();
+  let {
+    view,
+    editable = false,
+    actions,
+    showContent = true,
+    fullPage = false,
+    skillsTools,
+  }: Props = $props();
 
   const canEdit = $derived(editable && actions !== undefined);
 
@@ -45,6 +56,7 @@
         icon="skills"
         title="Compétences"
         editable={canEdit}
+        tools={skillsTools}
         onShowAll={actions?.showAllSkills}
         onReset={actions?.resetSkills}
         onRemoveAll={actions?.removeAllSkills}

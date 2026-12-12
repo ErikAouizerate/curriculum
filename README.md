@@ -36,8 +36,10 @@ Personal CV/résumé site — SvelteKit 3 + Svelte 5 + TypeScript + Tailwind CSS
   The editing tools carry a short caption, a card explains the editor (left margin from `xl`,
   above the sheet before), and the in-sheet controls show hover tooltips. A job's technology chip
   is a button while it would still add a skill: clicking it adds that skill to the section above,
-  and the skills of a category can be dragged into another order (mouse only: native HTML drag
-  and drop, which touch screens do not fire). There is no download button: the static PDF is the
+  the skills of a category can be dragged into another order (mouse only: native HTML drag
+  and drop, which touch screens do not fire), and the text field in the skills header adds any
+  catalog skill the jobs never mention (a `<datalist>`, hidden when printing). There is no
+  download button: the static PDF is the
   default CV, so the composed one is printed (or saved as PDF from the print dialog). The CV
   header is prerendered so it paints at
   once (and morphs from `/assistant`); skills and jobs appear once the fragment is decoded.
