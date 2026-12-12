@@ -75,10 +75,13 @@ These rules are what keep the CV fast and statically deployable.
   6 000 components; importing from `"@tabler/icons-svelte"` makes Vite compile all of them on the
   first request in dev (measured: ~15 s against ~1 s). Always use
   `import IconMail from "@tabler/icons-svelte/icons/mail"`.
-- **State lives in the URL fragment.** `/studio` reads and writes `#cv=<24 chars>`. Actions push a
-  history entry, so the browser Back button is the undo. Do not add a second source of truth.
+- **State lives in the URL fragment.** `/studio` reads and writes `#cv=<24 chars>`, plus
+  `&ord=<catalog indices>` for the skill display order (absent while it is the catalog order).
+  Actions push a history entry, so the browser Back button is the undo. Do not add a second source
+  of truth.
 - **The codec is versioned.** Changing the job or skill catalog order/size changes the bit layout:
-  bump `CODEC_VERSION` and let old links fall back to the default CV.
+  bump `CODEC_VERSION` and let old links fall back to the default CV. The code carries the
+  selection only: the display order is a separate `ord` parameter, so it never costs codec bits.
 - **Agent discovery is part of the public surface.** `static/llms.txt`, `static/robots.txt`,
   `static/sitemap.xml` and the prerendered `src/routes/llms-full.txt/+server.ts` are shipped on
   purpose. `llms-full.txt` is generated from `src/lib/content/`; never hand-edit it. `robots.txt`

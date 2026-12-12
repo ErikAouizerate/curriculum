@@ -1,14 +1,27 @@
 export const HASH_KEY = "cv";
+/** Display order of the skills section, only present once it differs from the catalog order. */
+export const ORDER_KEY = "ord";
 
-export function readCvCode(): string | null {
-  if (typeof window === "undefined") return null;
-  return new URLSearchParams(window.location.hash.slice(1)).get(HASH_KEY);
+export interface CvFragment {
+  code: string | null;
+  order: string | null;
 }
 
-export function writeCvCode(code: string, push: boolean, state: unknown = null): void {
+export function readCvFragment(): CvFragment {
+  if (typeof window === "undefined") return { code: null, order: null };
+  const params = new URLSearchParams(window.location.hash.slice(1));
+  return { code: params.get(HASH_KEY), order: params.get(ORDER_KEY) };
+}
+
+export function writeCvFragment(fragment: CvFragment, push: boolean, state: unknown = null): void {
   if (typeof window === "undefined") return;
   const params = new URLSearchParams(window.location.hash.slice(1));
-  params.set(HASH_KEY, code);
+  if (fragment.code) params.set(HASH_KEY, fragment.code);
+  if (fragment.order) {
+    params.set(ORDER_KEY, fragment.order);
+  } else {
+    params.delete(ORDER_KEY);
+  }
   const url = `${window.location.pathname}${window.location.search}#${params.toString()}`;
   if (push) {
     window.history.pushState(state, "", url);

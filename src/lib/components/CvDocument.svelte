@@ -56,6 +56,7 @@
               skills={category.skills}
               editable={canEdit}
               onRemove={actions?.removeSkill}
+              onMove={canEdit ? actions?.moveSkill : undefined}
             />
           {/each}
         </div>

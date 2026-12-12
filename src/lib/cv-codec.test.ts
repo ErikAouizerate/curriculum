@@ -4,13 +4,15 @@ import {
   JOB_COUNT,
   SKILL_COUNT,
   defaultCvState,
+  defaultSkillOrder,
+  moveSkill,
   type CvState,
   type JobMode,
 } from "#lib/cv.js";
 import { CODE_LENGTH, decodeCv, encodeCv } from "#lib/cv-codec.js";
 
 function stateWith(jobs: JobMode[], skills: boolean[]): CvState {
-  return { jobs, skills };
+  return { jobs, skills, skillOrder: defaultSkillOrder() };
 }
 
 describe("CV code codec", () => {
@@ -38,6 +40,10 @@ describe("CV code codec", () => {
     );
     expect(decodeCv(encodeCv(empty))).toEqual(empty);
     expect(decodeCv(encodeCv(full))).toEqual(full);
+  });
+
+  it("does not carry the display order", () => {
+    expect(decodeCv(encodeCv(moveSkill(defaultCvState(), 0, 2)))).toEqual(defaultCvState());
   });
 
   it("produces fixed-length URL-safe codes", () => {

@@ -37,6 +37,8 @@ export const JOB_SMALL: JobMode = 2;
 export interface CvState {
   jobs: JobMode[];
   skills: boolean[];
+  /** Display order of the skills section, as catalog indices (`#ord=` in the fragment). */
+  skillOrder: number[];
 }
 
 export interface CvJobView {
@@ -70,6 +72,7 @@ export interface CvActions {
   resetSkills: () => void;
   removeAllSkills: () => void;
   removeSkill: (index: number) => void;
+  moveSkill: (from: number, to: number) => void;
   addToolSkill: (label: string) => void;
   showAllJobs: () => void;
   resetJobs: () => void;
@@ -82,14 +85,21 @@ export function defaultJobModes(): JobMode[] {
   return jobs.map((job) => (job.default ? JOB_FULL : job.small ? JOB_SMALL : JOB_HIDDEN));
 }
 
+/** Catalog order, the display order until the visitor drags a skill somewhere else. */
+export function defaultSkillOrder(): number[] {
+  return skillCatalog.map((_, index) => index);
+}
+
 export function defaultCvState(): CvState {
   return {
     jobs: defaultJobModes(),
     skills: skillCatalog.map((skill) => Boolean(skill.default)),
+    skillOrder: defaultSkillOrder(),
   };
 }
 
 export function toView(state: CvState): CvView {
+  const rank = new Map(state.skillOrder.map((index, position) => [index, position]));
   let offset = 0;
   const categories = skillCategories.map((category) => {
     const skills = category.skills.map((skill, index) => ({
@@ -98,6 +108,7 @@ export function toView(state: CvState): CvView {
       selected: state.skills[offset + index] ?? false,
     }));
     offset += category.skills.length;
+    skills.sort((a, b) => (rank.get(a.index) ?? a.index) - (rank.get(b.index) ?? b.index));
     return { key: category.key, title: category.title, skills };
   });
 
@@ -186,6 +197,33 @@ export function resetSkills(state: CvState): CvState {
   );
 }
 
+/** Moves a skill to the slot of another one; both are catalog indices of the same category. */
+export function moveSkill(state: CvState, from: number, to: number): CvState {
+  const order = [...state.skillOrder];
+  const fromAt = order.indexOf(from);
+  const toAt = order.indexOf(to);
+  if (fromAt < 0 || toAt < 0 || fromAt === toAt) return state;
+  order.splice(fromAt, 1);
+  order.splice(toAt, 0, from);
+  return { ...state, skillOrder: order };
+}
+
+/** `#ord=` value, or null when the skills are in catalog order (the fragment stays shorter). */
+export function formatSkillOrder(order: readonly number[]): string | null {
+  return order.every((index, position) => index === position) ? null : order.join(".");
+}
+
+/** Accepts only a complete permutation of the catalog, so a corrupted link falls back to it. */
+export function parseSkillOrder(value: string | null): number[] | null {
+  if (!value) return null;
+  const order = value.split(".").map(Number);
+  const valid = order.every(
+    (index) => Number.isInteger(index) && index >= 0 && index < SKILL_COUNT,
+  );
+  if (!valid || order.length !== SKILL_COUNT || new Set(order).size !== SKILL_COUNT) return null;
+  return order;
+}
+
 export function applyJobSkills(
   state: CvState,
   jobIndex: number,
@@ -200,8 +238,9 @@ export function applyJobSkills(
   );
 }
 
-export function showAll(): CvState {
+export function showAll(state: CvState): CvState {
   return {
+    ...state,
     jobs: jobs.map(() => JOB_FULL),
     skills: skillCatalog.map(() => true),
   };

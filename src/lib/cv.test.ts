@@ -9,7 +9,11 @@ import {
   addToolSkill,
   applyJobSkills,
   defaultCvState,
+  defaultSkillOrder,
+  formatSkillOrder,
   groupJobTools,
+  moveSkill,
+  parseSkillOrder,
   removeJob,
   showAll,
   toggleJobSmall,
@@ -42,7 +46,7 @@ describe("CV view model", () => {
   });
 
   it("shows everything on demand", () => {
-    const state = showAll();
+    const state = showAll(defaultCvState());
     expect(state.jobs.every((mode) => mode === JOB_FULL)).toBe(true);
     expect(state.skills.every(Boolean)).toBe(true);
   });
@@ -80,6 +84,42 @@ describe("adding a skill from a job tool", () => {
   it("keeps the skills already selected", () => {
     const state = defaultCvState();
     expect(addToolSkill(state, "Python").skills).toEqual(state.skills);
+  });
+});
+
+describe("skill order", () => {
+  it("moves a skill into the slot of another one, without touching the input state", () => {
+    const state = defaultCvState();
+    const next = moveSkill(state, 0, 2);
+    expect(next.skillOrder.slice(0, 3)).toEqual([1, 2, 0]);
+    expect(next.skillOrder).toHaveLength(SKILL_COUNT);
+    expect(state.skillOrder).toEqual(defaultSkillOrder());
+    expect(moveSkill(state, 3, 3)).toBe(state);
+  });
+
+  it("renders a category in the stored order", () => {
+    const dev = toView(moveSkill(defaultCvState(), 0, 2)).categories[0].skills;
+    expect(dev.slice(0, 3).map((item) => item.index)).toEqual([1, 2, 0]);
+  });
+});
+
+describe("skill order in the fragment", () => {
+  it("omits the catalog order so the link stays short", () => {
+    expect(formatSkillOrder(defaultSkillOrder())).toBeNull();
+  });
+
+  it("round-trips a custom order", () => {
+    const order = moveSkill(defaultCvState(), 0, 2).skillOrder;
+    expect(parseSkillOrder(formatSkillOrder(order))).toEqual(order);
+  });
+
+  it("rejects an absent, partial, duplicated or out-of-range order", () => {
+    expect(parseSkillOrder(null)).toBeNull();
+    expect(parseSkillOrder("")).toBeNull();
+    expect(parseSkillOrder("1,2")).toBeNull();
+    expect(parseSkillOrder(defaultSkillOrder().map(() => 0).join("."))).toBeNull();
+    expect(parseSkillOrder([...defaultSkillOrder().slice(0, -1), SKILL_COUNT].join("."))).toBeNull();
+    expect(parseSkillOrder(defaultSkillOrder().map((index) => `${index}x`).join("."))).toBeNull();
   });
 });
 

@@ -30,11 +30,16 @@ Personal CV/résumé site — SvelteKit 3 + Svelte 5 + TypeScript + Tailwind CSS
   first banner becomes the nav bar and the rest morphs into the top-left heading while the rest of the page fades in. Unsupported browsers and
   `prefers-reduced-motion: reduce` get a plain navigation.
 - `/studio` — the interactive editor (filters, collapsed jobs, undo). Hydrated on demand; its
-  state lives entirely in the URL fragment as `#cv=<24 base64url characters>`. Like `/`, the CV is
+  state lives entirely in the URL fragment as `#cv=<24 base64url characters>`, plus
+  `&ord=<catalog indices>` once the skills are dragged out of the catalog order. Like `/`, the CV is
   centred and the toolbars sit just right of it on wide screens; its left arrow returns to `/assistant`.
   The editing tools carry a short caption, a card explains the editor (left margin from `xl`,
   above the sheet before), and the in-sheet controls show hover tooltips. A job's technology chip
-  is a button while it would still add a skill: clicking it adds that skill to the section above. The CV header is prerendered so it paints at
+  is a button while it would still add a skill: clicking it adds that skill to the section above,
+  and the skills of a category can be dragged into another order (mouse only: native HTML drag
+  and drop, which touch screens do not fire). There is no download button: the static PDF is the
+  default CV, so the composed one is printed (or saved as PDF from the print dialog). The CV
+  header is prerendered so it paints at
   once (and morphs from `/assistant`); skills and jobs appear once the fragment is decoded.
 - `/lettre` — a personal tool (hydrated, `noindex`, excluded from `robots.txt`): the letter is
   pasted as plain text — recipient block, `Objet :` line, body — and `POST /api/lettre` returns the
@@ -180,7 +185,7 @@ CI, it comes from the GitHub Actions secret of the same name. Without it, the be
 The Umami Cloud tracker works the same way from `PUBLIC_UMAMI_WEBSITE_ID` (repository variable in
 CI); without it, the tracker is omitted.
 Custom events: on `/`, `data-umami-event` attributes only (no app JavaScript): `cv-open-assistant`
-(`from`: `card` or `bottom-bar`), `cv-share`, `cv-print`, `cv-download` (the last three also on
+(`from`: `card` or `bottom-bar`), `cv-share`, `cv-print`, `cv-download` (share and print also on
 `/studio`); on `/assistant`, `assistant-analyse` and `assistant-open-studio` (`tailored`: `yes`/`no`);
 on `/studio`, one generic `studio-edit` event (`action`: the edit, e.g. `removeSkill`, `undo`) sent
 with `window.umami?.track`.

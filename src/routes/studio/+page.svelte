@@ -2,7 +2,6 @@
   import IconArrowBack from "@tabler/icons-svelte/icons/arrow-back";
   import IconArrowLeft from "@tabler/icons-svelte/icons/arrow-left";
   import IconArrowsVertical from "@tabler/icons-svelte/icons/arrows-vertical";
-  import IconDownload from "@tabler/icons-svelte/icons/download";
   import IconFilter from "@tabler/icons-svelte/icons/filter";
   import IconPrinter from "@tabler/icons-svelte/icons/printer";
   import IconShare from "@tabler/icons-svelte/icons/share";
@@ -13,6 +12,9 @@
     addToolSkill,
     applyJobSkills,
     defaultCvState,
+    formatSkillOrder,
+    moveSkill,
+    parseSkillOrder,
     removeAllSkills,
     removeJob,
     removeSkill,
@@ -27,7 +29,7 @@
     type CvState,
   } from "#lib/cv.js";
   import { decodeCv, encodeCv } from "#lib/cv-codec.js";
-  import { readCvCode, writeCvCode } from "#lib/cv-hash.js";
+  import { readCvFragment, writeCvFragment } from "#lib/cv-hash.js";
 
   let cv = $state<CvState>(defaultCvState());
   let ready = $state(false);
@@ -36,8 +38,9 @@
   const view = $derived(toView(cv));
 
   function syncFromHash(): void {
-    const code = readCvCode();
-    cv = (code ? decodeCv(code) : null) ?? defaultCvState();
+    const { code, order } = readCvFragment();
+    const state = (code ? decodeCv(code) : null) ?? defaultCvState();
+    cv = { ...state, skillOrder: parseSkillOrder(order) ?? state.skillOrder };
   }
 
   // One generic event for every edit, so the dashboard shows whether visitors use the editor.
@@ -49,7 +52,11 @@
     track(action);
     cv = next;
     depth += 1;
-    writeCvCode(encodeCv(next), true, { cvDepth: depth });
+    writeCvFragment(
+      { code: encodeCv(next), order: formatSkillOrder(next.skillOrder) },
+      true,
+      { cvDepth: depth },
+    );
   }
 
   const actions: CvActions = {
@@ -57,6 +64,7 @@
     resetSkills: () => commit(resetSkills(cv), "resetSkills"),
     removeAllSkills: () => commit(removeAllSkills(cv), "removeAllSkills"),
     removeSkill: (index) => commit(removeSkill(cv, index), "removeSkill"),
+    moveSkill: (from, to) => commit(moveSkill(cv, from, to), "moveSkill"),
     addToolSkill: (label) => commit(addToolSkill(cv, label), "addToolSkill"),
     showAllJobs: () => commit(showAllJobs(cv), "showAllJobs"),
     resetJobs: () => commit(resetJobs(cv), "resetJobs"),
@@ -71,7 +79,7 @@
   }
 
   function showEverything(): void {
-    commit(showAll(), "showAll");
+    commit(showAll(cv), "showAll");
   }
 
   async function share(): Promise<void> {
@@ -85,7 +93,12 @@
   onMount(() => {
     syncFromHash();
     // Normalise the URL so every visit has a shareable code.
-    writeCvCode(encodeCv(cv), false, { cvDepth: 0 });
+    depth = 0;
+    writeCvFragment(
+      { code: encodeCv(cv), order: formatSkillOrder(cv.skillOrder) },
+      false,
+      { cvDepth: 0 },
+    );
     ready = true;
 
     const onPopState = (event: PopStateEvent): void => {
@@ -127,7 +140,8 @@
         <span class="hidden pointer-fine:inline pointer-none:sheet:inline">Survolez</span><span
           class="hidden pointer-coarse:inline pointer-none:max-sheet:inline">Touchez</span> un titre de section, une compétence ou une expérience pour la retirer,
         réduire une expérience ou reprendre ses compétences. Cliquez sur une technologie d'une
-        expérience pour l'ajouter aux compétences. Chaque modification met à jour le lien
+        expérience pour l'ajouter aux compétences, et glissez une compétence sur une autre pour
+        changer leur ordre (à la souris). Chaque modification met à jour le lien
         de la page&nbsp;: partagez-le, imprimez le résultat, ou revenez en arrière avec
         «&nbsp;Annuler&nbsp;».
       </p>
@@ -185,14 +199,5 @@
     >
       <span class={icon}><IconPrinter size={36} /></span>
     </button>
-    <a
-      href="/Erik_Aouizerate_CV.pdf"
-      download="Erik_Aouizerate_CV.pdf"
-      aria-label="Télécharger le CV en PDF"
-      data-umami-event="cv-download"
-      class={action}
-    >
-      <span class={icon}><IconDownload size={36} /></span>
-    </a>
   </div>
 </div>

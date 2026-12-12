@@ -1,6 +1,7 @@
 import {
   JOB_COUNT,
   SKILL_COUNT,
+  defaultSkillOrder,
   type CvState,
   type JobMode,
 } from "#lib/cv.js";
@@ -19,6 +20,10 @@ if (BITS > CAPACITY) {
   throw new Error(`CV state needs ${BITS} bits, code holds ${CAPACITY}`);
 }
 
+/**
+ * Ignores `skillOrder`: the code carries the selection only, the display order travels in the
+ * `#ord=` parameter next to it.
+ */
 export function encodeCv(state: CvState): string {
   if (state.jobs.length !== JOB_COUNT || state.skills.length !== SKILL_COUNT) {
     throw new Error(
@@ -81,5 +86,5 @@ export function decodeCv(code: string): CvState | null {
     jobs[i] = mode;
   }
 
-  return { jobs, skills };
+  return { jobs, skills, skillOrder: defaultSkillOrder() };
 }

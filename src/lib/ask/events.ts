@@ -8,6 +8,7 @@ import {
   JOB_SMALL,
   SKILL_COUNT,
   defaultJobModes,
+  defaultSkillOrder,
   type CvState,
   type JobMode,
 } from "#lib/cv.js";
@@ -171,6 +172,7 @@ export class EventFilter {
       if (jobs[i] !== JOB_HIDDEN) jobs[i] = JOB_FULL;
     }
     const skills = Array.from({ length: SKILL_COUNT }, (_, i) => this.selected.has(i));
-    return { jobs, skills };
+    // Catalog order: the display order only exists in the editor.
+    return { jobs, skills, skillOrder: defaultSkillOrder() };
   }
 }
