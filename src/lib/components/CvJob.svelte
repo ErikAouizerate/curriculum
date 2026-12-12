@@ -26,6 +26,9 @@
     onRemove?: () => void;
     onToggleSmall?: () => void;
     onAddSkills?: (keepCurrent: boolean) => void;
+    /** Tool labels that would add at least one skill: those chips are clickable. */
+    addableToolLabels?: ReadonlySet<string>;
+    onAddTool?: (label: string) => void;
   }
 
   let {
@@ -36,6 +39,8 @@
     onRemove,
     onToggleSmall,
     onAddSkills,
+    addableToolLabels = new Set<string>(),
+    onAddTool,
   }: Props = $props();
 
   const duration = $derived(jobDuration(job));
@@ -179,13 +184,26 @@
     {#each groupedTools as group, groupIndex (groupIndex)}
       <div class="flex flex-wrap">
         {#each group as tool (tool.label)}
-          <div
-            class="flex flex-wrap sm:flex-nowrap m-1 px-2 py-1 rounded-md text-xs border {toolBorder[
-              tool.group
-            ]}"
-          >
-            {tool.label}
-          </div>
+          {#if onAddTool && addableToolLabels.has(tool.label)}
+            <button
+              type="button"
+              aria-label={`Ajouter ${tool.label} aux compétences`}
+              class="m-1 px-2 py-1 rounded-md text-xs border cursor-pointer hover:bg-stone-200 {toolBorder[
+                tool.group
+              ]}"
+              onclick={() => onAddTool?.(tool.label)}
+            >
+              {tool.label}
+            </button>
+          {:else}
+            <div
+              class="flex flex-wrap sm:flex-nowrap m-1 px-2 py-1 rounded-md text-xs border {toolBorder[
+                tool.group
+              ]}"
+            >
+              {tool.label}
+            </div>
+          {/if}
         {/each}
       </div>
     {/each}

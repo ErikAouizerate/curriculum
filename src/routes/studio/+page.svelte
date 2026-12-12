@@ -10,6 +10,7 @@
 
   import CvDocument from "#lib/components/CvDocument.svelte";
   import {
+    addToolSkill,
     applyJobSkills,
     defaultCvState,
     removeAllSkills,
@@ -56,6 +57,7 @@
     resetSkills: () => commit(resetSkills(cv), "resetSkills"),
     removeAllSkills: () => commit(removeAllSkills(cv), "removeAllSkills"),
     removeSkill: (index) => commit(removeSkill(cv, index), "removeSkill"),
+    addToolSkill: (label) => commit(addToolSkill(cv, label), "addToolSkill"),
     showAllJobs: () => commit(showAllJobs(cv), "showAllJobs"),
     resetJobs: () => commit(resetJobs(cv), "resetJobs"),
     removeJob: (index) => commit(removeJob(cv, index), "removeJob"),
@@ -124,7 +126,8 @@
         <!-- Mouse or touch wording, from the primary pointer; without one, from the screen size. -->
         <span class="hidden pointer-fine:inline pointer-none:sheet:inline">Survolez</span><span
           class="hidden pointer-coarse:inline pointer-none:max-sheet:inline">Touchez</span> un titre de section, une compétence ou une expérience pour la retirer,
-        réduire une expérience ou reprendre ses compétences. Chaque modification met à jour le lien
+        réduire une expérience ou reprendre ses compétences. Cliquez sur une technologie d'une
+        expérience pour l'ajouter aux compétences. Chaque modification met à jour le lien
         de la page&nbsp;: partagez-le, imprimez le résultat, ou revenez en arrière avec
         «&nbsp;Annuler&nbsp;».
       </p>

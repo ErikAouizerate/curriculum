@@ -70,6 +70,7 @@ export interface CvActions {
   resetSkills: () => void;
   removeAllSkills: () => void;
   removeSkill: (index: number) => void;
+  addToolSkill: (label: string) => void;
   showAllJobs: () => void;
   resetJobs: () => void;
   removeJob: (index: number) => void;
@@ -152,6 +153,15 @@ export function removeSkill(state: CvState, index: number): CvState {
   return withSkills(
     state,
     state.skills.map((selected, i) => (i === index ? false : selected)),
+  );
+}
+
+export function addToolSkill(state: CvState, label: string): CvState {
+  return withSkills(
+    state,
+    skillCatalog.map(
+      (skill, index) => skillMatches(skill, [label]) || (state.skills[index] ?? false),
+    ),
   );
 }
 

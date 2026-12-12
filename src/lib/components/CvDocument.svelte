@@ -21,6 +21,16 @@
   let { view, editable = false, actions, showContent = true, fullPage = false }: Props = $props();
 
   const canEdit = $derived(editable && actions !== undefined);
+
+  /** Job tool labels that would still add a skill: they become clickable in the jobs section. */
+  const addableToolLabels = $derived(
+    new Set(
+      view.categories
+        .flatMap((category) => category.skills)
+        .filter((item) => !item.selected)
+        .flatMap((item) => (item.skill.match?.length ? item.skill.match : [item.skill.label])),
+    ),
+  );
 </script>
 
 <div
@@ -67,6 +77,8 @@
             onRemove={() => actions?.removeJob(item.index)}
             onToggleSmall={() => actions?.toggleSmall(item.index)}
             onAddSkills={(keepCurrent) => actions?.addSkills(item.index, keepCurrent)}
+            addableToolLabels={addableToolLabels}
+            onAddTool={canEdit ? actions?.addToolSkill : undefined}
           />
         {/each}
       </CvSection>

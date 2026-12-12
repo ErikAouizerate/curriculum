@@ -6,6 +6,7 @@ import {
   JOB_HIDDEN,
   JOB_SMALL,
   SKILL_COUNT,
+  addToolSkill,
   applyJobSkills,
   defaultCvState,
   groupJobTools,
@@ -53,6 +54,32 @@ describe("CV view model", () => {
       true,
     );
     expect(jobs[1].tools.length).toBeGreaterThan(0);
+  });
+});
+
+describe("adding a skill from a job tool", () => {
+  it("selects every skill matched by the tool label", () => {
+    const state = { ...defaultCvState(), skills: defaultCvState().skills.map(() => false) };
+    const next = addToolSkill(state, "Python");
+    const selected = toView(next)
+      .categories.flatMap((category) => category.skills)
+      .filter((item) => item.selected);
+    expect(selected.length).toBeGreaterThan(0);
+    expect(
+      selected.every((item) =>
+        (item.skill.match?.length ? item.skill.match : [item.skill.label]).includes("Python"),
+      ),
+    ).toBe(true);
+  });
+
+  it("leaves the state untouched for an unknown label", () => {
+    const state = { ...defaultCvState(), skills: defaultCvState().skills.map(() => false) };
+    expect(addToolSkill(state, "Not a technology").skills).toEqual(state.skills);
+  });
+
+  it("keeps the skills already selected", () => {
+    const state = defaultCvState();
+    expect(addToolSkill(state, "Python").skills).toEqual(state.skills);
   });
 });
 

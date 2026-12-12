@@ -33,7 +33,8 @@ Personal CV/résumé site — SvelteKit 3 + Svelte 5 + TypeScript + Tailwind CSS
   state lives entirely in the URL fragment as `#cv=<24 base64url characters>`. Like `/`, the CV is
   centred and the toolbars sit just right of it on wide screens; its left arrow returns to `/assistant`.
   The editing tools carry a short caption, a card explains the editor (left margin from `xl`,
-  above the sheet before), and the in-sheet controls show hover tooltips. The CV header is prerendered so it paints at
+  above the sheet before), and the in-sheet controls show hover tooltips. A job's technology chip
+  is a button while it would still add a skill: clicking it adds that skill to the section above. The CV header is prerendered so it paints at
   once (and morphs from `/assistant`); skills and jobs appear once the fragment is decoded.
 - `/lettre` — a personal tool (hydrated, `noindex`, excluded from `robots.txt`): the letter is
   pasted as plain text — recipient block, `Objet :` line, body — and `POST /api/lettre` returns the
